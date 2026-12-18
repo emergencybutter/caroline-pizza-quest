@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Caroline and Élodie's Big Grosse Pointe Adventure!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-sky-1: #fff6f0;
+      --bg-sky-2: #eaf7ff;
+      --card-bg: #ffffff;
+      --ink: #2c2748;
+      --ink-soft: #5c547a;
+      --pink: #ff5c8d;
+      --pink-dark: #d9386a;
+      --teal: #18b8a8;
+      --teal-dark: #0e8c80;
+      --purple: #7c4dff;
+      --purple-dark: #5b2ee0;
+      --gold: #ffb800;
+      --mint: #1fd196;
+      --mint-dark: #10a372;
+      --radius-lg: 28px;
+      --radius-md: 20px;
+      --shadow-book: 0 20px 50px rgba(44, 39, 72, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      font-family: 'Nunito', ui-rounded, 'Chalkboard SE', 'Comic Sans MS', system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 18%, #ffe2ec 0%, transparent 38%),
+        radial-gradient(circle at 88% 14%, #d6f5ff 0%, transparent 40%),
+        radial-gradient(circle at 50% 95%, #fff3c4 0%, transparent 45%),
+        linear-gradient(160deg, var(--bg-sky-1), var(--bg-sky-2));
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .display-font {
+      font-family: 'Fredoka', ui-rounded, 'Chalkboard SE', 'Comic Sans MS', system-ui, sans-serif;
+    }
+
+    .app {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(10px, 2vw, 22px);
+      gap: 12px;
+      position: relative;
+    }
+
+    /* Top Bar */
+    .topbar {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      z-index: 5;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(8px);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      font-size: clamp(0.95rem, 2vw, 1.12rem);
+      color: var(--teal-dark);
+      box-shadow: 0 6px 18px rgba(24, 184, 168, 0.14);
+      border: 2px solid #d5f6f2;
+    }
+
+    .stars-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.92);
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 2px solid #ffe8a3;
+      box-shadow: 0 6px 18px rgba(255, 184, 0, 0.14);
+    }
+
+    .star-slot {
+      font-size: 1.3rem;
+      filter: grayscale(1) opacity(0.3);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s;
+      user-select: none;
+    }
+
+    .star-slot.earned {
+      filter: none;
+      transform: scale(1.18);
+    }
+
+    .top-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 2px solid #d8eeff;
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(44, 39, 72, 0.08);
+      touch-action: manipulation;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .icon-btn:hover { background: #f3fbff; }
+    .icon-btn:active { transform: scale(0.96); }
+    .icon-btn.active {
+      background: #e5faf7;
+      border-color: var(--teal);
+      color: var(--teal-dark);
+    }
+
+    /* Book Spread Container */
+    .book-stage {
+      width: 100%;
+      max-width: 1120px;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .book-card {
+      width: 100%;
+      min-height: min(620px, 72dvh);
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-book);
+      border: 4px solid #ffffff;
+      outline: 3px solid #e2f2ff;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      position: relative;
+      animation: pagePop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .book-card.cover-layout,
+    .book-card.spot-layout {
+      grid-template-columns: 1fr;
+      background:
+        radial-gradient(circle at 18% 20%, #fff2f6 0%, transparent 45%),
+        radial-gradient(circle at 82% 24%, #e8f8ff 0%, transparent 45%),
+        linear-gradient(180deg, #ffffff 0%, #fffbf5 100%);
+    }
+
+    .book-card.cover-layout {
+      text-align: center;
+    }
+
+    @keyframes pagePop {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Illustration Panel */
+    .art-pane {
+      position: relative;
+      background: linear-gradient(180deg, #f2fbff 0%, #fff7f9 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(14px, 2.5vw, 26px);
+      border-right: 3px dashed #dff0ff;
+      overflow: hidden;
+    }
+
+    .art-frame {
+      width: 100%;
+      max-width: 480px;
+      aspect-ratio: 4 / 3;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(44, 39, 72, 0.14);
+      border: 4px solid #ffffff;
+      background: #eaf6ff;
+      position: relative;
+    }
+
+    .art-frame img,
+    .cover-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .page-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--teal-dark);
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Story & Puzzle Panel */
+    .story-pane {
+      padding: clamp(18px, 3vw, 34px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: clamp(1.45rem, 2.6vw, 2.05rem);
+      line-height: 1.18;
+      color: var(--teal-dark);
+    }
+
+    .story-text {
+      margin: 0;
+      font-size: clamp(1.06rem, 1.8vw, 1.24rem);
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    .story-text p { margin: 0 0 10px; }
+    .story-text p:last-child { margin-bottom: 0; }
+
+    .sfx {
+      display: inline-block;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      color: var(--pink-dark);
+      letter-spacing: 0.4px;
+    }
+
+    /* Cover Styling */
+    .cover-inner {
+      padding: clamp(22px, 4vw, 40px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .cover-art {
+      width: min(500px, 90%);
+      aspect-ratio: 4 / 3;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 5px solid #ffffff;
+      box-shadow: 0 16px 36px rgba(24, 184, 168, 0.2);
+    }
+
+    .cover-title {
+      margin: 0;
+      font-size: clamp(1.8rem, 4.2vw, 2.9rem);
+      line-height: 1.12;
+      background: linear-gradient(90deg, #ff5c8d, #18b8a8, #7c4dff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .cover-sub {
+      margin: 0;
+      font-size: clamp(1rem, 2vw, 1.24rem);
+      color: var(--ink-soft);
+      max-width: 600px;
+    }
+
+    /* Interactive Puzzle Box */
+    .puzzle-box {
+      background: linear-gradient(180deg, #fffdf4 0%, #fff6e0 100%);
+      border: 3px solid #ffd86b;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 8px 20px rgba(255, 184, 0, 0.14);
+    }
+
+    .puzzle-box.solved {
+      background: linear-gradient(180deg, #f0fff9 0%, #dcffef 100%);
+      border-color: var(--mint);
+      box-shadow: 0 8px 22px rgba(31, 209, 150, 0.18);
+    }
+
+    .puzzle-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #a85f00;
+    }
+
+    .puzzle-box.solved .puzzle-header {
+      color: var(--mint-dark);
+    }
+
+    .puzzle-prompt {
+      margin: 0;
+      font-size: clamp(1rem, 1.6vw, 1.14rem);
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .choice-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .choice-btn {
+      appearance: none;
+      border: 3px solid #d7ecff;
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 20px;
+      min-width: 82px;
+      min-height: 70px;
+      padding: 10px 16px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      box-shadow: 0 6px 0 #cfe4ff;
+      touch-action: manipulation;
+      user-select: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: var(--teal);
+    }
+
+    .choice-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #cfe4ff;
+    }
+
+    .choice-btn.big-letter {
+      min-width: 86px;
+      min-height: 82px;
+      font-size: 2rem;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #ffffff, #f2fbff);
+    }
+
+    .choice-btn .emoji { font-size: 1.85rem; line-height: 1; }
+    .choice-btn .label { font-size: 0.96rem; letter-spacing: 0.4px; }
+
+    .choice-btn.correct {
+      background: linear-gradient(180deg, #3be3a8, #19c288);
+      border-color: #109e6d;
+      color: #ffffff;
+      box-shadow: 0 6px 0 #0e865c;
+      animation: bounceWin 0.45s ease;
+    }
+
+    .choice-btn.wrong {
+      background: #fff0f3;
+      border-color: #ff9eb5;
+      animation: wiggle 0.38s ease;
+    }
+
+    @keyframes bounceWin {
+      0%, 100% { transform: scale(1); }
+      45% { transform: scale(1.1); }
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      50% { transform: translateX(7px); }
+      75% { transform: translateX(-5px); }
+    }
+
+    .feedback {
+      min-height: 28px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.03rem;
+      font-weight: 600;
+      text-align: center;
+      color: var(--teal-dark);
+    }
+
+    .feedback.success { color: var(--mint-dark); }
+    .feedback.hint { color: #c2416d; }
+
+    /* Bubble Addition Tray (12 bubbles) */
+    .bubble-tray {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      padding: 4px 0;
+    }
+
+    .bubble-btn {
+      appearance: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 3px solid #9ad9ff;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #d9f3ff);
+      font-size: 1.45rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 0 #b8e2ff;
+      touch-action: manipulation;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .bubble-btn.pink {
+      border-color: #ffb0cc;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #ffe0ec);
+      box-shadow: 0 4px 0 #f7c3d6;
+    }
+
+    .bubble-btn.gold {
+      border-color: #ffd570;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #fff3c4);
+      box-shadow: 0 4px 0 #f5d88a;
+    }
+
+    .bubble-btn.counted {
+      background: #e6fff5;
+      border-color: var(--mint);
+      box-shadow: 0 2px 0 #8ce6c6;
+      transform: scale(0.92);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--mint-dark);
+    }
+
+    .basket-counter {
+      text-align: center;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.08rem;
+      color: var(--teal-dark);
+      background: rgba(255, 255, 255, 0.88);
+      padding: 8px 14px;
+      border-radius: 14px;
+      border: 2px dashed #aee5de;
+    }
+
+    /* 4-Letter Blend Tiles */
+    .word-tiles {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 4px 0;
+    }
+
+    .music-tile {
+      appearance: none;
+      width: 62px;
+      height: 68px;
+      border-radius: 16px;
+      border: 3px solid #ffd447;
+      background: linear-gradient(180deg, #2d2466, #1b1442);
+      color: #ffe875;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #110c2e, 0 0 16px rgba(255, 212, 71, 0.35);
+      touch-action: manipulation;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .music-tile:active,
+    .music-tile.glow {
+      transform: scale(1.08);
+      box-shadow: 0 4px 0 #110c2e, 0 0 24px rgba(255, 232, 117, 0.9);
+    }
+
+    /* Skip-Counting Stepping Stones */
+    .stone-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 18px;
+      border: 2px solid #ffe094;
+    }
+
+    .stone-item {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #fff5d6, #ffe399);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 1.45rem;
+      color: var(--ink);
+      border: 3px solid #f7c74c;
+    }
+
+    .stone-item.mystery {
+      background: #e9faf7;
+      border: 3px dashed var(--teal);
+      color: var(--teal-dark);
+    }
+
+    /* Spot-the-5-Differences Full-Width Layout (Page 12) */
+    .spot-inner {
+      padding: clamp(16px, 2.5vw, 26px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .spot-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .spot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .spot-card {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 4px solid #ffffff;
+      box-shadow: 0 10px 26px rgba(44, 39, 72, 0.14);
+      aspect-ratio: 4 / 3;
+      background: #eaf6ff;
+      cursor: crosshair;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    .spot-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .spot-label {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 4;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--teal-dark);
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .diff-ring {
+      position: absolute;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 3;
+      border: 4px solid #1fd196;
+      background: rgba(31, 209, 150, 0.18);
+      box-shadow: 0 0 0 3px #ffffff, 0 0 16px rgba(31, 209, 150, 0.65);
+      animation: ringPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .diff-ring.hint-ring {
+      border: 4px dashed #ff5c8d;
+      background: rgba(255, 92, 141, 0.15);
+      box-shadow: 0 0 0 3px #ffffff;
+      animation: readyPulse 1s infinite;
+    }
+
+    @keyframes ringPop {
+      from { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
+      to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+
+    .spot-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .spot-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 2px solid #e0e7ff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.92rem;
+      color: var(--ink-soft);
+    }
+
+    .spot-pill.found {
+      background: #dcffef;
+      border-color: var(--mint);
+      color: var(--mint-dark);
+    }
+
+    .hint-btn {
+      appearance: none;
+      border: 2px solid #ffd466;
+      background: #fff9e0;
+      color: #9e5d00;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* Primary CTA & Navigation Bar */
+    .primary-btn {
+      appearance: none;
+      border: none;
+      background: linear-gradient(180deg, #ff6c9a, #ff457d);
+      color: #ffffff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.1rem, 2.2vw, 1.35rem);
+      font-weight: 700;
+      padding: 15px 30px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 7px 0 var(--pink-dark), 0 12px 24px rgba(255, 69, 125, 0.28);
+      touch-action: manipulation;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .primary-btn:hover { transform: translateY(-2px); }
+    .primary-btn:active { transform: translateY(4px); box-shadow: 0 3px 0 var(--pink-dark); }
+
+    .navbar {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 5;
+    }
+
+    .nav-btn {
+      appearance: none;
+      border: none;
+      background: linear-gradient(180deg, #27cbb9, #13a898);
+      color: #ffffff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1rem, 2vw, 1.18rem);
+      font-weight: 700;
+      padding: 14px 24px;
+      min-width: 128px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 var(--teal-dark);
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+
+    .nav-btn.secondary {
+      background: #ffffff;
+      color: var(--teal-dark);
+      border: 3px solid #c9f0eb;
+      box-shadow: 0 5px 0 #b8e8e2;
+    }
+
+    .nav-btn:active:not(:disabled) { transform: translateY(3px); }
+    .nav-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+    .nav-btn.pulse-ready {
+      background: linear-gradient(180deg, #2be0a4, #14b881);
+      box-shadow: 0 6px 0 #0d8d62;
+      animation: readyPulse 1.4s infinite;
+    }
+
+    @keyframes readyPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .nav-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .page-dots {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ccebe7;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .dot.active { background: var(--pink); transform: scale(1.35); }
+    .dot.done { background: var(--mint); }
+
+    .skip-link {
+      appearance: none;
+      background: none;
+      border: none;
+      color: var(--ink-soft);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.85rem;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    @media (max-width: 840px) {
+      .book-card {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+      .art-pane {
+        border-right: none;
+        border-bottom: 3px dashed #dff0ff;
+        padding: 14px;
+      }
+      .art-frame {
+        max-width: 440px;
+        aspect-ratio: 4 / 3;
+      }
+      .story-pane {
+        padding: 18px 18px 22px;
+      }
+      .spot-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-btn {
+        min-width: 106px;
+        padding: 12px 18px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand-pill">⛵ Grosse Pointe Adventure</div>
+
+      <div class="stars-bar" aria-label="Puzzle stars earned">
+        <span class="star-slot" data-star="0" title="Blends Puzzle">⭐</span>
+        <span class="star-slot" data-star="1" title="Odd-One-Out Rhymes">⭐</span>
+        <span class="star-slot" data-star="2" title="Bubble Addition">⭐</span>
+        <span class="star-slot" data-star="3" title="4-Letter Words">⭐</span>
+        <span class="star-slot" data-star="4" title="Count by 2s">⭐</span>
+        <span class="star-slot" data-star="5" title="Find 5 Differences">⭐</span>
+      </div>
+
+      <div class="top-controls">
+        <button id="readAloudBtn" class="icon-btn" type="button" aria-label="Read this page aloud">
+          🗣️ Read to Me
+        </button>
+        <button id="soundToggleBtn" class="icon-btn active" type="button" aria-label="Toggle sound effects">
+          🔊 Sound
+        </button>
+      </div>
+    </header>
+
+    <main class="book-stage" id="bookStage" aria-live="polite"></main>
+
+    <footer class="navbar" id="navbar">
+      <button id="prevBtn" class="nav-btn secondary" type="button">⬅️ Back</button>
+
+      <div class="nav-center">
+        <div class="page-dots" id="pageDots" aria-hidden="true"></div>
+        <button id="skipBtn" class="skip-link" type="button" hidden>Grown-up skip →</button>
+      </div>
+
+      <button id="nextBtn" class="nav-btn" type="button">Next ➡️</button>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      // =========================================================
+      // 1. SOUND ENGINE (Web Audio API)
+      // =========================================================
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function getCtx() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+
+      function playTone(freq, duration = 0.14, type = 'sine', volume = 0.14, delay = 0) {
+        if (!soundEnabled) return;
+        const ctx = getCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      const SFX = {
+        tap() { playTone(540, 0.08, 'triangle', 0.1); },
+        page() {
+          playTone(420, 0.08, 'sine', 0.08, 0);
+          playTone(560, 0.1, 'sine', 0.08, 0.05);
+        },
+        wrong() {
+          playTone(260, 0.14, 'triangle', 0.12, 0);
+          playTone(210, 0.18, 'triangle', 0.12, 0.1);
+        },
+        step() {
+          playTone(587, 0.12, 'sine', 0.12, 0);
+          playTone(784, 0.16, 'sine', 0.12, 0.08);
+        },
+        win() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => playTone(n, 0.22, 'triangle', 0.14, i * 0.09));
+        }
+      };
+
+      // =========================================================
+      // 2. CONFETTI
+      // =========================================================
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx2d = canvas.getContext('2d');
+      let confettiPieces = [];
+      let confettiAnim = null;
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function launchConfetti(count = 75) {
+        const colors = ['#ff5c8d', '#18b8a8', '#ffb800', '#7c4dff', '#38b6ff', '#ff7a59'];
+        for (let i = 0; i < count; i++) {
+          confettiPieces.push({
+            x: Math.random() * canvas.width,
+            y: -20 - Math.random() * 120,
+            r: 5 + Math.random() * 6,
+            vx: (Math.random() - 0.5) * 4,
+            vy: 3 + Math.random() * 4.5,
+            rot: Math.random() * 360,
+            vrot: (Math.random() - 0.5) * 10,
+            color: colors[i % colors.length]
+          });
+        }
+        if (!confettiAnim) animateConfetti();
+      }
+
+      function animateConfetti() {
+        ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+        confettiPieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx2d.save();
+          ctx2d.translate(p.x, p.y);
+          ctx2d.rotate((p.rot * Math.PI) / 180);
+          ctx2d.fillStyle = p.color;
+          ctx2d.fillRect(-p.r, -p.r * 0.6, p.r * 2, p.r * 1.2);
+          ctx2d.restore();
+        });
+        confettiPieces = confettiPieces.filter((p) => p.y < canvas.height + 30);
+        if (confettiPieces.length > 0) {
+          confettiAnim = requestAnimationFrame(animateConfetti);
+        } else {
+          ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+          confettiAnim = null;
+        }
+      }
+
+      // =========================================================
+      // 3. STUDIO NEURAL NARRATION (MP3 + fallback)
+      // =========================================================
+      let currentNarration = null;
+      let currentPhonics = null;
+
+      function setReadButtonState(playing) {
+        const btn = document.getElementById('readAloudBtn');
+        btn.classList.toggle('active', playing);
+        btn.textContent = playing ? '⏹️ Stop' : '🗣️ Read to Me';
+      }
+
+      function stopSpeech() {
+        if (currentNarration) {
+          currentNarration.pause();
+          currentNarration.currentTime = 0;
+          currentNarration = null;
+        }
+        if (currentPhonics) {
+          currentPhonics.pause();
+          currentPhonics.currentTime = 0;
+          currentPhonics = null;
+        }
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        setReadButtonState(false);
+      }
+
+      function pickBestVoice() {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        return (
+          voices.find((v) => /natural|neural|ava|aria|emma|samantha|google us english/i.test(v.name) && /^en/i.test(v.lang)) ||
+          voices.find((v) => /^en-US/i.test(v.lang)) ||
+          voices.find((v) => /^en/i.test(v.lang)) ||
+          null
+        );
+      }
+
+      function speakFallback(text) {
+        if (!('speechSynthesis' in window)) return;
+        const utter = new SpeechSynthesisUtterance(text);
+        const v = pickBestVoice();
+        if (v) utter.voice = v;
+        utter.rate = 0.94;
+        setReadButtonState(true);
+        utter.onend = () => setReadButtonState(false);
+        utter.onerror = () => setReadButtonState(false);
+        window.speechSynthesis.speak(utter);
+      }
+
+      function playPageNarration(pageId, fallbackText) {
+        stopSpeech();
+        const audio = new Audio(`audio/${pageId}.mp3`);
+        currentNarration = audio;
+        setReadButtonState(true);
+        audio.onended = () => {
+          if (currentNarration === audio) {
+            currentNarration = null;
+            setReadButtonState(false);
+          }
+        };
+        audio.onerror = () => {
+          if (currentNarration === audio) {
+            currentNarration = null;
+            speakFallback(fallbackText);
+          }
+        };
+        audio.play().catch(() => {
+          if (currentNarration === audio) {
+            currentNarration = null;
+            speakFallback(fallbackText);
+          }
+        });
+      }
+
+      function playPhonicsSound(letterChar, fallbackSound) {
+        if (!soundEnabled) return;
+        if (currentPhonics) {
+          currentPhonics.pause();
+          currentPhonics.currentTime = 0;
+        }
+        const audio = new Audio(`audio/sound_${letterChar.toLowerCase()}.mp3`);
+        currentPhonics = audio;
+        audio.onerror = () => {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(fallbackSound);
+            const v = pickBestVoice();
+            if (v) u.voice = v;
+            u.rate = 0.85;
+            window.speechSynthesis.speak(u);
+          }
+        };
+        audio.play().catch(() => {});
+      }
+
+      // =========================================================
+      // 4. WATERCOLOR STORYBOOK ILLUSTRATIONS
+      // =========================================================
+      const IMAGE_FILES = {
+        cover: { src: 'images/cover.jpg', alt: 'Caroline, baby Élodie, Violet, baby Isla, Ms. Rachel, and Grandma Tita on a sunny Grosse Pointe lakeside path' },
+        p1: { src: 'images/p1.jpg', alt: 'Caroline smiling beside her pastel-blue stroller while 10-month-old Élodie claps on the rug with her white plush bunny' },
+        p2: { src: 'images/p2.jpg', alt: 'Adventurous 2-year-old Violet climbing a low stone wall in Grosse Pointe while baby Isla smiles in her mint stroller' },
+        p3: { src: 'images/p3.jpg', alt: 'Violet pointing at a wooden sailboat and green frog at the Lake St. Clair boardwalk gate' },
+        p4: { src: 'images/p4.jpg', alt: 'Violet zooming down the open wooden dock as Caroline cheers with babies Élodie and Isla' },
+        p5: { src: 'images/p5.jpg', alt: 'Ms. Rachel singing with her guitar under the white lakeside gazebo while Violet hops like a bunny' },
+        p6: { src: 'images/p6.jpg', alt: 'Ms. Rachel lifting a giant bubble wand while Violet spins happily on the park lawn' },
+        p7: { src: 'images/p7.jpg', alt: 'Ms. Rachel, Violet, and Caroline blowing blue, pink, and golden bubbles as babies Élodie and Isla reach up' },
+        p8: { src: 'images/p8.jpg', alt: 'Twelve shimmering rainbow bubbles floating in the sky as Violet pulls Ms. Rachel toward the park path' },
+        p9: { src: 'images/p9.jpg', alt: 'Ms. Rachel pointing to two glowing musical stepping signs along the hydrangea-lined Grosse Pointe path' },
+        p10: { src: 'images/p10.jpg', alt: 'Violet leading a happy mini parade with Ms. Rachel on drum and Caroline pushing Élodie and Isla toward Grandma Tita’s cottage' },
+        p11: { src: 'images/p11.jpg', alt: 'Grandma Tita welcoming everyone on her yellow porch above five painted stepping stones' },
+        p12a: { src: 'images/p12a.jpg', alt: 'Grandma Tita’s sunny backyard playtime — Picture A' },
+        p12b: { src: 'images/p12b.jpg', alt: 'Grandma Tita’s sunny backyard playtime — Picture B with 5 differences' },
+        p13: { src: 'images/p13.jpg', alt: 'Golden sunset on Grandma Tita’s porch with Tita holding sleepy Isla, Caroline with sleepy Élodie and Violet, and Ms. Rachel strumming a lullaby' }
+      };
+
+      const ART = Object.fromEntries(
+        Object.entries(IMAGE_FILES).map(([key, info]) => [
+          key,
+          `<img src="${info.src}" alt="${info.alt}" decoding="async" />`
+        ])
+      );
+
+      function preloadPageImage(idx) {
+        const nextPage = PAGES[idx];
+        if (!nextPage) return;
+        if (nextPage.id === 'p12') {
+          ['p12a', 'p12b'].forEach((k) => { const i = new Image(); i.src = IMAGE_FILES[k].src; });
+          return;
+        }
+        const info = IMAGE_FILES[nextPage.id];
+        if (info) {
+          const img = new Image();
+          img.src = info.src;
+        }
+      }
+
+      // =========================================================
+      // 5. STATE & PAGES
+      // =========================================================
+      const SPOT_DIFFERENCES = [
+        { id: 'bug', label: '🐞 Ladybug / 🦋 Butterfly', x: 13.8, y: 82.0, r: 9.5 },
+        { id: 'flag', label: '⭐ Star Flag / 💜 Heart Flag', x: 36.6, y: 47.8, r: 8.5 },
+        { id: 'duck', label: '🐥 Rubber Duck', x: 50.0, y: 89.2, r: 9.0 },
+        { id: 'fruit', label: '🍉 Watermelon / 🍇 Grapes', x: 68.0, y: 47.8, r: 9.0 },
+        { id: 'balloon', label: '🎈 Pink / Blue Balloon', x: 52.2, y: 19.5, r: 9.5 }
+      ];
+
+      const state = {
+        page: 0,
+        solved: [false, false, false, false, false, false], // 6 puzzles!
+        blendStep: 0,
+        rhymeStep: 0,
+        countedBubbles: Array(12).fill(false),
+        wordStep: 0,
+        foundDiffs: [false, false, false, false, false],
+        hintDiffIdx: -1
+      };
+
+      const PAGES = [
+        {
+          id: 'cover',
+          isCover: true,
+          title: "Caroline and Élodie's Big Grosse Pointe Adventure!",
+          readText: "Caroline and Élodie's Big Grosse Pointe Adventure! An interactive storybook with blends, rhymes, addition, four-letter words, skip-counting, and a Find Five Differences game! Tap Start the Adventure to begin."
+        },
+        {
+          id: 'p1',
+          art: ART.p1,
+          title: 'Off to Grosse Pointe!',
+          paragraphs: [
+            'Caroline was <strong>six years old</strong> and bursting with excitement. Today, she and her 10-month-old baby sister <strong>Élodie</strong> were visiting <strong>Violet</strong> (who was two!) and Violet’s 8-month-old baby sister <strong>Isla</strong> in <strong>Grosse Pointe</strong>!',
+            'Élodie sat on the rug hugging her white plush bunny and clapped her chubby hands. <span class="sfx">“Ba-ba!”</span>',
+            '“Are you ready for a big adventure, Élodie?” asked Caroline, buckling her into the stroller. “Wait till you see Lake St. Clair and Grandma Tita’s house!”'
+          ]
+        },
+        {
+          id: 'p2',
+          art: ART.p2,
+          title: 'Meet Adventurous Violet and Baby Isla!',
+          paragraphs: [
+            'Under the leafy green trees of Grosse Pointe, two-year-old <strong>Violet</strong> came zooming down the sidewalk like a tiny superhero.',
+            '“Hi, Caroline! Hi, baby!” cheered Violet, already climbing onto a low stone wall. <span class="sfx">“Go, go, go!”</span>',
+            'Right beside her sat sweet 8-month-old <strong>Isla</strong> in her stroller, kicking her tiny feet and smiling around her colorful teething ring. <span class="sfx">“Goo-goo!”</span>',
+            '“Whoa, slow down, Violet!” laughed Caroline. “Let’s walk down to the lakefront park together!”'
+          ]
+        },
+        {
+          id: 'p3',
+          art: ART.p3,
+          title: 'The Sailboat Dock',
+          puzzleIndex: 0,
+          paragraphs: [
+            'At the sparkling blue water of Lake St. Clair, sailboats bobbed in the breeze. Adventurous Violet pointed at a wooden sailboat and a green frog hopping near the reeds! <span class="sfx">“Look! Look!”</span>',
+            'A friendly harbor sign blocked the boardwalk gate with two glowing <strong>two-letter sound puzzles</strong>.'
+          ]
+        },
+        {
+          id: 'p4',
+          art: ART.p4,
+          title: 'Whoosh! Onto the Boardwalk!',
+          paragraphs: [
+            '“<strong>SH</strong> for <strong>SHIP</strong>! And <strong>FR</strong> for <strong>FROG</strong>!” called Caroline. <span class="sfx">CLICK-CLACK!</span> The boardwalk gate swung open.',
+            'Violet zoomed onto the dock, waving at the sailboats. Élodie and Isla sat side by side in their strollers, kicking their baby feet and giggling at the splashing water.',
+            'Suddenly, they heard a cheerful guitar strumming from the park gazebo!'
+          ]
+        },
+        {
+          id: 'p5',
+          art: ART.p5,
+          title: "Look Who's Singing — Ms. Rachel!",
+          puzzleIndex: 1,
+          paragraphs: [
+            '“<em>Hop little bunnies, hop, hop, hop!</em>” sang a warm, familiar voice. Caroline gasped: “No way—it’s <strong>Ms. Rachel</strong>!”',
+            'Violet jumped like a bunny while baby Élodie and baby Isla bounced in their strollers with huge grins! “Hi, friends!” beamed Ms. Rachel. “Find the <strong>ONE word that does NOT rhyme</strong>!”'
+          ]
+        },
+        {
+          id: 'p6',
+          art: ART.p6,
+          title: 'Yay, Good Job!',
+          paragraphs: [
+            '“<strong>BOAT</strong> doesn’t rhyme with cake, lake, and snake! And <strong>HAT</strong> doesn’t rhyme with tree, bee, and key!” said Caroline.',
+            '“<em>Yay! You did it! Good job!</em>” cheered Ms. Rachel, strumming a bright chord on her guitar.',
+            'Violet spun in a dizzy circle and giggled. “More! More!” Ms. Rachel pulled out a giant rainbow bubble wand.'
+          ]
+        },
+        {
+          id: 'p7',
+          art: ART.p7,
+          title: 'Giant Bubble Count!',
+          puzzleIndex: 2,
+          paragraphs: [
+            '<span class="sfx">WHOOOOSH!</span> Ms. Rachel blew <strong>5 blue bubbles</strong>, Violet blew <strong>4 pink bubbles</strong>, and Caroline blew <strong>3 golden bubbles</strong>!',
+            'Baby Élodie and baby Isla reached their tiny hands up toward the sky. Tap the bubbles to count them, then add all three groups together!'
+          ]
+        },
+        {
+          id: 'p8',
+          art: ART.p8,
+          title: 'Twelve Shimmering Bubbles!',
+          paragraphs: [
+            '“Five plus four plus three equals <strong>TWELVE!</strong>” cheered Caroline.',
+            '“Twelve bubbles floating in the sky!” sang Ms. Rachel. “You are such a math superstar, Caroline!”',
+            'Just then, Caroline’s phone chimed with a message from <strong>Grandma Tita</strong>: <em>“Snacks and toys are ready! Come on over!”</em> “Come with us, Ms. Rachel!” shouted Violet.'
+          ]
+        },
+        {
+          id: 'p9',
+          art: ART.p9,
+          title: 'The Musical Park Path',
+          puzzleIndex: 3,
+          paragraphs: [
+            'On the leafy Grosse Pointe path to Grandma Tita’s house, Ms. Rachel pointed to two musical stepping signs with glowing letters.',
+            '“These are tricky <strong>four-letter words with blends</strong>!” smiled Ms. Rachel. “Tap each letter to sound it out, then pick the matching picture!”'
+          ]
+        },
+        {
+          id: 'p10',
+          art: ART.p10,
+          title: "Marching to Tita's House!",
+          paragraphs: [
+            '“<strong>FROG!</strong> And <strong>DRUM!</strong>” read Caroline without missing a beat.',
+            '<span class="sfx">BOOM-TAP-BOOM!</span> Ms. Rachel tapped a happy rhythm on a little drum, and Violet marched proudly at the front of their tiny parade.',
+            'Élodie hugged her white plush bunny and bounced in her stroller, while 8-month-old Isla waved her teething ring like a tiny conductor. Right ahead stood <strong>Grandma Tita’s</strong> cozy house!'
+          ]
+        },
+        {
+          id: 'p11',
+          art: ART.p11,
+          title: "Grandma Tita's Stepping Stones",
+          puzzleIndex: 4,
+          paragraphs: [
+            'Grandma Tita came out onto the sunny yellow porch with open arms. “Welcome, my sweethearts! And welcome, Ms. Rachel!”',
+            'Leading up to Tita’s porch were painted stepping stones counting <strong>by 2s</strong>—but the last stone was missing its number!'
+          ]
+        },
+        {
+          id: 'p12',
+          isSpotDiff: true,
+          puzzleIndex: 5,
+          title: "Playtime at Grandma Tita's! (Find 5 Differences)",
+          paragraphs: [
+            '“<strong>TEN!</strong> Two, four, six, eight, ten!” cheered Caroline. Soon Grandma Tita’s sunny backyard was full of giggles, block castles, baby quilts, music, and snacks!',
+            '“Wait a second!” giggled Ms. Rachel. “Look closely at these two backyard pictures—tap all <strong>5 silly differences</strong> on either picture!”'
+          ]
+        },
+        {
+          id: 'p13',
+          art: ART.p13,
+          title: 'Best Day Ever — The End!',
+          isEnding: true,
+          paragraphs: [
+            'As the warm golden sun began to set over Grosse Pointe, Grandma Tita wrapped everyone in cozy hugs.',
+            'Élodie yawned against Caroline’s shoulder, and little Isla snuggled sleepily in Grandma Tita’s arms. Even adventurous Violet finally sat still—leaning happily against Caroline with a big smile.',
+            '“Best day ever!” whispered Caroline. Being six, solving tricky puzzles, and playing with Élodie, Violet, Isla, Ms. Rachel, and Grandma Tita was pure magic.'
+          ]
+        }
+      ];
+
+      // =========================================================
+      // 6. INTERACTIVE PUZZLE RENDERERS (6 LEVELED-UP PUZZLES)
+      // =========================================================
+      function markPuzzleSolved(index) {
+        if (!state.solved[index]) {
+          state.solved[index] = true;
+          SFX.win();
+          launchConfetti(85);
+          updateStars();
+          updateNav();
+        }
+      }
+
+      // Puzzle 0: Two-Letter Blends & Digraphs (SH for SHIP, FR for FROG)
+      function renderPuzzle0(container) {
+        const solved = state.solved[0];
+        const step = solved ? 2 : state.blendStep;
+        const box = document.createElement('div');
+        box.className = 'puzzle-box' + (solved ? ' solved' : '');
+
+        if (step === 0) {
+          box.innerHTML = `
+            <div class="puzzle-header">
+              <span>✨ Two-Letter Sounds (1 of 2)</span>
+              <span>Tap the starting blend!</span>
+            </div>
+            <p class="puzzle-prompt">Which two letters start the word <strong>⛵ ___IP (SHIP)</strong>?</p>
+            <div class="choice-row">
+              <button class="choice-btn big-letter" data-ok="1" type="button">SH</button>
+              <button class="choice-btn big-letter" data-ok="0" type="button">CH</button>
+              <button class="choice-btn big-letter" data-ok="0" type="button">TH</button>
+            </div>
+            <div class="feedback" id="p0Feedback"></div>
+          `;
+        } else if (step === 1) {
+          box.innerHTML = `
+            <div class="puzzle-header">
+              <span>✨ Two-Letter Sounds (2 of 2)</span>
+              <span>One more blend!</span>
+            </div>
+            <p class="puzzle-prompt">Which two letters start the word <strong>🐸 ___OG (FROG)</strong>?</p>
+            <div class="choice-row">
+              <button class="choice-btn big-letter" data-ok="0" type="button">PL</button>
+              <button class="choice-btn big-letter" data-ok="1" type="button">FR</button>
+              <button class="choice-btn big-letter" data-ok="0" type="button">ST</button>
+            </div>
+            <div class="feedback" id="p0Feedback"></div>
+          `;
+        } else {
+          box.innerHTML = `
+            <div class="puzzle-header">
+              <span>✨ Two-Letter Sounds</span>
+              <span>✅ Boardwalk Gate Open!</span>
+            </div>
+            <p class="puzzle-prompt"><strong>SH</strong>ip ⛵ and <strong>FR</strong>og 🐸!</p>
+            <div class="feedback success">🎉 Awesome blends, Caroline! Tap Next to walk onto the dock!</div>
+          `;
+        }
+
+        if (step < 2) {
+          const fb = box.querySelector('#p0Feedback');
+          box.querySelectorAll('.choice-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              if (btn.dataset.ok === '1') {
+                btn.classList.add('correct');
+                if (step === 0) {
+                  SFX.step();
+                  fb.className = 'feedback success';
+                  fb.textContent = '🎉 SH says /sh/ for SHIP! Here comes blend #2…';
+                  state.blendStep = 1;
+                  setTimeout(() => renderPage(), 850);
+                } else {
+                  state.blendStep = 2;
+                  markPuzzleSolved(0);
+                  renderPage();
+                }
+              } else {
+                SFX.wrong();
+                btn.classList.remove('wrong');
+                void btn.offsetWidth;
+                btn.classList.add('wrong');
+                fb.className = 'feedback hint';
+                fb.textContent = step === 0
+                  ? 'Listen closely: SH-SH-SHIP! Like saying "Shhh!"'
+                  : 'Listen closely: F-R… FR-FR-FROG!';
+              }
+            });
+          });
+        }
+        container.appendChild(box);
+      }
+
+      // Puzzle 1: Odd-One-Out Rhymes
+      function renderPuzzle1(container) {
+        const solved = state.solved[1];
+        const step = solved ? 2 : state.rhymeStep;
+        const box = document.createElement('div');
+        box.className = 'puzzle-box' + (solved ? ' solved' : '');
+
+        if (step === 0) {
+          box.innerHTML = `
+            <div class="puzzle-header">
+              <span>✨ Odd-One-Out Rhymes (1 of 2)</span>
+              <span>Which does NOT rhyme?</span>
+            </div>
+            <p class="puzzle-prompt">Three words rhyme! Tap the <strong>ONE</strong> word that does <strong>NOT</strong> rhyme:</p>
+            <div class="choice-row">
+              <button class="choice-btn" data-ok="0" type="button"><span class="emoji">🎂</span><span class="label">CAKE</span></button>
+              <button class="choice-btn" data-ok="0" type="button"><span class="emoji">🌊</span><span class="label">LAKE</span></button>
+              <button class="choice-btn" data-ok="1" type="button"><span class="emoji">⛵</span><span class="label">BOAT</span></button>
+              <button class="choice-btn" data-ok="0" type="button"><span class="emoji">🐍</span><span class="label">SNAKE</span></button>
+            </div>
+            <div class="feedback" id="p1Feedback"></div>
+          `;
+        } else if (step === 1) {
+          box.innerHTML = `
+            <div class="puzzle-header">
+              <span>✨ Odd-One-Out Rhymes (2 of 2)</span>
+              <span>Which does NOT rhyme?</span>
+            </div>
+            <p class="puzzle-prompt">Tap the <strong>ONE</strong> word that does <strong>NOT</strong> rhyme with the others:</p>
+            <div class="choice-row">
+              <button class="choice-btn" data-ok="0" type="button"><span class="emoji">🌳</span><span class="label">TREE</span></button>
+              <button class="choice-btn" data-ok="0" type="button"><span class="emoji">🐝</span><span class="label">BEE</span></button>
+              <button class="choice-btn" data-ok="0" type="button"><span class="emoji">🔑</span><span class="label">KEY</span></button>
+              <button class="choice-btn" data-ok="1" type="button"><span class="emoji">🎩</span><span class="label">HAT</span></button>
+            </div>
+            <div class="feedback" id="p1Feedback"></div>
+          `;
+        } else {
+          box.innerHTML = `
+            <div class="puzzle-header">
+              <span>✨ Odd-One-Out Rhymes</span>
+              <span>✅ Ms. Rachel Cheers!</span>
+            </div>
+            <p class="puzzle-prompt"><strong>BOAT</strong> and <strong>HAT</strong> were the silly odd-ones-out!</p>
+            <div class="feedback success">🎉 Yay! Good job, Caroline! Tap Next!</div>
+          `;
+        }
+
+        if (step < 2) {
+          const fb = box.querySelector('#p1Feedback');
+          box.querySelectorAll('.choice-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              if (btn.dataset.ok === '1') {
+                btn.classList.add('correct');
+                if (step === 0) {
+                  SFX.step();
+                  fb.className = 'feedback success';
+                  fb.textContent = '🎉 Right! BOAT does not rhyme with cake, lake, snake! Round #2…';
+                  state.rhymeStep = 1;
+                  setTimeout(() => renderPage(), 900);
+                } else {
+                  state.rhymeStep = 2;
+                  markPuzzleSolved(1);
+                  renderPage();
+                }
+              } else {
+                SFX.wrong();
+                btn.classList.remove('wrong');
+                void btn.offsetWidth;
+                btn.classList.add('wrong');
+                fb.className = 'feedback hint';
+                fb.textContent = step === 0
+                  ? 'That one DOES rhyme (-ake)! Find the one that sounds different!'
+                  : 'That one DOES rhyme (-ee)! Find the one that sounds different!';
+              }
+            });
+          });
+        }
+        container.appendChild(box);
+      }
+
+      // Puzzle 2: 3-Number Addition (5 + 4 + 3 = 12)
+      function renderPuzzle2(container) {
+        const solved = state.solved[2];
+        const count = state.countedBubbles.filter(Boolean).length;
+        const box = document.createElement('div');
+        box.className = 'puzzle-box' + (solved ? ' solved' : '');
+
+        const bubbles = [
+          'blue','blue','blue','blue','blue',
+          'pink','pink','pink','pink',
+          'gold','gold','gold'
+        ];
+
+        box.innerHTML = `
+          <div class="puzzle-header">
+            <span>✨ Giant Bubble Addition</span>
+            <span>${solved ? '✅ 12 Bubbles!' : 'Tap to count!'}</span>
+          </div>
+          <div class="bubble-tray">
+            ${bubbles.map((cls, i) => `
+              <button class="bubble-btn ${cls} ${state.countedBubbles[i] ? 'counted' : ''}" data-idx="${i}" type="button" aria-label="Bubble ${i + 1}">
+                ${state.countedBubbles[i] ? (i + 1) : '🫧'}
+              </button>
+            `).join('')}
+          </div>
+          <div class="basket-counter">
+            🫧 Bubbles counted: <strong>${count}</strong> / 12
+          </div>
+          <p class="puzzle-prompt" style="text-align:center;">
+            <strong>5</strong> blue + <strong>4</strong> pink + <strong>3</strong> golden = how many bubbles altogether?
+          </p>
+          <div class="choice-row">
+            <button class="choice-btn big-letter" data-num="10" type="button">10</button>
+            <button class="choice-btn big-letter" data-num="12" type="button">12</button>
+            <button class="choice-btn big-letter" data-num="14" type="button">14</button>
+          </div>
+          <div class="feedback ${solved ? 'success' : ''}" id="p2Feedback">
+            ${solved ? '🎉 5 + 4 + 3 = 12! Math superstar! Tap Next!' : ''}
+          </div>
+        `;
+
+        box.querySelectorAll('.bubble-btn').forEach((bBtn) => {
+          bBtn.addEventListener('click', () => {
+            const idx = Number(bBtn.dataset.idx);
+            if (!state.countedBubbles[idx]) {
+              state.countedBubbles[idx] = true;
+              SFX.tap();
+              renderPage();
+            }
+          });
+        });
+
+        const fb = box.querySelector('#p2Feedback');
+        box.querySelectorAll('.choice-btn').forEach((btn) => {
+          if (solved && btn.dataset.num === '12') btn.classList.add('correct');
+          btn.addEventListener('click', () => {
+            if (btn.dataset.num === '12') {
+              state.countedBubbles = Array(12).fill(true);
+              btn.classList.add('correct');
+              markPuzzleSolved(2);
+              renderPage();
+            } else {
+              SFX.wrong();
+              btn.classList.remove('wrong');
+              void btn.offsetWidth;
+              btn.classList.add('wrong');
+              fb.className = 'feedback hint';
+              fb.textContent = 'Try tapping every bubble above to count them all! 5 + 4 is 9, plus 3 more!';
+            }
+          });
+        });
+        container.appendChild(box);
+      }
+
+      // Puzzle 3: 4-Letter Blend Words (F-R-O-G and D-R-U-M)
+      function renderPuzzle3(container) {
+        const solved = state.solved[3];
+        const step = solved ? 2 : state.wordStep;
+        const box = document.createElement('div');
+        box.className = 'puzzle-box' + (solved ? ' solved' : '');
+
+        const words = [
+          {
+            letters: [
+              { ch: 'F', sound: 'fff' },
+              { ch: 'R', sound: 'rrr' },
+              { ch: 'O', sound: 'ah' },
+              { ch: 'G', sound: 'guh' }
+            ],
+            choices: [
+              { emoji: '🐸', label: 'FROG', ok: true },
+              { emoji: '🐟', label: 'FISH', ok: false },
+              { emoji: '🦆', label: 'DUCK', ok: false }
+            ],
+            hint: 'Blend the 4 sounds: /f/ – /r/ – /o/ – /g/! It hops and says ribbit!'
+          },
+          {
+            letters: [
+              { ch: 'D', sound: 'duh' },
+              { ch: 'R', sound: 'rrr' },
+              { ch: 'U', sound: 'uh' },
+              { ch: 'M', sound: 'mmm' }
+            ],
+            choices: [
+              { emoji: '🎸', label: 'GUITAR', ok: false },
+              { emoji: '🥁', label: 'DRUM', ok: true },
+              { emoji: '🎺', label: 'HORN', ok: false }
+            ],
+            hint: 'Blend the 4 sounds: /d/ – /r/ – /u/ – /m/! You tap it to make a beat!'
+          }
+        ];
+
+        if (step < 2) {
+          const w = words[step];
+          box.innerHTML = `
+            <div class="puzzle-header">
+              <span>✨ 4-Letter Blend Words (${step + 1} of 2)</span>
+              <span>Sound it out!</span>
+            </div>
+            <div class="word-tiles">
+              ${w.letters.map((l) => `
+                <button class="music-tile" data-sound="${l.sound}" type="button">${l.ch}</button>
+              `).join('')}
+            </div>
+            <p class="puzzle-prompt" style="text-align:center;">Tap each letter to hear its sound, then pick the matching picture!</p>
+            <div class="choice-row">
+              ${w.choices.map((c) => `
+                <button class="choice-btn" data-ok="${c.ok ? '1' : '0'}" type="button">
+                  <span class="emoji">${c.emoji}</span>
+                  <span class="label">${c.label}</span>
+                </button>
+              `).join('')}
+            </div>
+            <div class="feedback" id="p3Feedback"></div>
+          `;
+
+          box.querySelectorAll('.music-tile').forEach((tile) => {
+            tile.addEventListener('click', () => {
+              SFX.tap();
+              tile.classList.add('glow');
+              setTimeout(() => tile.classList.remove('glow'), 400);
+              playPhonicsSound(tile.textContent.trim(), tile.dataset.sound);
+            });
+          });
+
+          const fb = box.querySelector('#p3Feedback');
+          box.querySelectorAll('.choice-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              if (btn.dataset.ok === '1') {
+                btn.classList.add('correct');
+                if (step === 0) {
+                  SFX.step();
+                  fb.className = 'feedback success';
+                  fb.textContent = '🎉 F-R-O-G spells FROG! Here comes word #2…';
+                  state.wordStep = 1;
+                  setTimeout(() => renderPage(), 900);
+                } else {
+                  state.wordStep = 2;
+                  markPuzzleSolved(3);
+                  renderPage();
+                }
+              } else {
+                SFX.wrong();
+                btn.classList.remove('wrong');
+                void btn.offsetWidth;
+                btn.classList.add('wrong');
+                fb.className = 'feedback hint';
+                fb.textContent = w.hint;
+              }
+            });
+          });
+        } else {
+          box.innerHTML = `
+            <div class="puzzle-header">
+              <span>✨ 4-Letter Blend Words</span>
+              <span>✅ Parade Ready!</span>
+            </div>
+            <p class="puzzle-prompt">You read <strong>FROG</strong> 🐸 and <strong>DRUM</strong> 🥁 all by yourself!</p>
+            <div class="feedback success">🎉 Super reading, Caroline! Tap Next to march to Tita’s house!</div>
+          `;
+        }
+        container.appendChild(box);
+      }
+
+      // Puzzle 4: Skip-Counting by 2s (2, 4, 6, 8, 10)
+      function renderPuzzle4(container) {
+        const solved = state.solved[4];
+        const box = document.createElement('div');
+        box.className = 'puzzle-box' + (solved ? ' solved' : '');
+        box.innerHTML = `
+          <div class="puzzle-header">
+            <span>✨ Count by 2s!</span>
+            <span>${solved ? '✅ Porch Unlocked!' : 'What comes next?'}</span>
+          </div>
+          <div class="stone-strip">
+            <span class="stone-item">2</span>
+            <span class="stone-item">4</span>
+            <span class="stone-item">6</span>
+            <span class="stone-item">8</span>
+            <span class="stone-item ${solved ? '' : 'mystery'}">${solved ? '10' : '?'}</span>
+          </div>
+          <div class="choice-row">
+            <button class="choice-btn big-letter" data-num="9" type="button">9</button>
+            <button class="choice-btn big-letter" data-num="10" type="button">10</button>
+            <button class="choice-btn big-letter" data-num="12" type="button">12</button>
+          </div>
+          <div class="feedback ${solved ? 'success' : ''}" id="p4Feedback">
+            ${solved ? '🎉 2, 4, 6, 8, TEN! Tap Next for backyard playtime!' : ''}
+          </div>
+        `;
+
+        const fb = box.querySelector('#p4Feedback');
+        box.querySelectorAll('.choice-btn').forEach((btn) => {
+          if (solved && btn.dataset.num === '10') btn.classList.add('correct');
+          btn.addEventListener('click', () => {
+            if (btn.dataset.num === '10') {
+              btn.classList.add('correct');
+              markPuzzleSolved(4);
+              renderPage();
+            } else {
+              SFX.wrong();
+              btn.classList.remove('wrong');
+              void btn.offsetWidth;
+              btn.classList.add('wrong');
+              fb.className = 'feedback hint';
+              fb.textContent = 'We are counting by 2s! Start at 8 and add 2 more: 8… 9… what comes next?';
+            }
+          });
+        });
+        container.appendChild(box);
+      }
+
+      // Puzzle 5 (Page 12): Full-Width Interactive Find 5 Differences!
+      function renderSpotDiffPage(card, p) {
+        const foundCount = state.foundDiffs.filter(Boolean).length;
+        const solved = state.solved[5];
+
+        const inner = document.createElement('div');
+        inner.className = 'spot-inner';
+
+        inner.innerHTML = `
+          <div class="spot-top">
+            <div>
+              <span class="page-badge" style="position:static;display:inline-block;margin-bottom:6px;">Page ${state.page} of ${PAGES.length - 1}</span>
+              <h2 class="page-title">${p.title}</h2>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <strong style="font-family:Fredoka,sans-serif;font-size:1.15rem;color:${solved ? 'var(--mint-dark)' : 'var(--pink-dark)'};">
+                🔍 Found: ${foundCount} / 5
+              </strong>
+              ${!solved ? `<button class="hint-btn" id="spotHintBtn" type="button">💡 Need a Hint?</button>` : ''}
+            </div>
+          </div>
+
+          <div class="story-text">
+            ${p.paragraphs.map((para) => `<p>${para}</p>`).join('')}
+          </div>
+
+          <div class="spot-grid">
+            <div class="spot-card" data-side="a">
+              <span class="spot-label">Picture A</span>
+              ${ART.p12a}
+            </div>
+            <div class="spot-card" data-side="b">
+              <span class="spot-label">Picture B</span>
+              ${ART.p12b}
+            </div>
+          </div>
+
+          <div class="spot-pills">
+            ${SPOT_DIFFERENCES.map((d, i) => `
+              <span class="spot-pill ${state.foundDiffs[i] ? 'found' : ''}">
+                ${state.foundDiffs[i] ? '✅ ' + d.label : '❓ Difference #' + (i + 1)}
+              </span>
+            `).join('')}
+          </div>
+
+          <div class="feedback ${solved ? 'success' : ''}" id="spotFeedback">
+            ${solved ? '🎉 Amazing detective eyes, Caroline! You found all 5 differences! Tap Next!' : 'Tap any difference you spot on Picture A or Picture B!'}
+          </div>
+        `;
+
+        // Draw found rings & hint ring on BOTH pictures
+        const cards = inner.querySelectorAll('.spot-card');
+        cards.forEach((sc) => {
+          SPOT_DIFFERENCES.forEach((d, idx) => {
+            if (state.foundDiffs[idx]) {
+              const ring = document.createElement('div');
+              ring.className = 'diff-ring';
+              ring.style.left = d.x + '%';
+              ring.style.top = d.y + '%';
+              ring.style.width = (d.r * 2) + '%';
+              ring.style.height = (d.r * 2 * (4 / 3)) + '%';
+              sc.appendChild(ring);
+            } else if (state.hintDiffIdx === idx) {
+              const ring = document.createElement('div');
+              ring.className = 'diff-ring hint-ring';
+              ring.style.left = d.x + '%';
+              ring.style.top = d.y + '%';
+              ring.style.width = (d.r * 2.2) + '%';
+              ring.style.height = (d.r * 2.2 * (4 / 3)) + '%';
+              sc.appendChild(ring);
+            }
+          });
+
+          sc.addEventListener('click', (e) => {
+            if (state.solved[5]) return;
+            const rect = sc.getBoundingClientRect();
+            const px = ((e.clientX - rect.left) / rect.width) * 100;
+            const py = ((e.clientY - rect.top) / rect.height) * 100;
+
+            let matched = -1;
+            SPOT_DIFFERENCES.forEach((d, idx) => {
+              if (state.foundDiffs[idx]) return;
+              const dx = px - d.x;
+              const dy = (py - d.y) * (3 / 4); // normalize 4:3 aspect ratio
+              if (Math.hypot(dx, dy) <= d.r + 2.5) {
+                matched = idx;
+              }
+            });
+
+            const fb = inner.querySelector('#spotFeedback');
+            if (matched !== -1) {
+              state.foundDiffs[matched] = true;
+              state.hintDiffIdx = -1;
+              if (state.foundDiffs.every(Boolean)) {
+                markPuzzleSolved(5);
+              } else {
+                SFX.step();
+              }
+              renderPage();
+            } else {
+              SFX.wrong();
+              fb.className = 'feedback hint';
+              fb.textContent = 'Look closely at the flower, the castle flag, the grass by the quilt, Tita’s tray, and the balloon!';
+            }
+          });
+        });
+
+        const hintBtn = inner.querySelector('#spotHintBtn');
+        if (hintBtn) {
+          hintBtn.addEventListener('click', () => {
+            const firstUnfound = state.foundDiffs.findIndex((v) => !v);
+            if (firstUnfound !== -1) {
+              SFX.tap();
+              state.hintDiffIdx = firstUnfound;
+              renderPage();
+            }
+          });
+        }
+
+        card.appendChild(inner);
+      }
+
+      // =========================================================
+      // 7. MAIN PAGE RENDERER & NAVIGATION
+      // =========================================================
+      const stage = document.getElementById('bookStage');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const skipBtn = document.getElementById('skipBtn');
+      const pageDots = document.getElementById('pageDots');
+
+      function updateStars() {
+        document.querySelectorAll('.star-slot').forEach((el) => {
+          const i = Number(el.dataset.star);
+          el.classList.toggle('earned', state.solved[i]);
+        });
+      }
+
+      function updateDots() {
+        pageDots.innerHTML = '';
+        PAGES.forEach((p, idx) => {
+          const d = document.createElement('span');
+          d.className = 'dot';
+          if (idx === state.page) d.classList.add('active');
+          else if (idx < state.page) d.classList.add('done');
+          pageDots.appendChild(d);
+        });
+      }
+
+      function isCurrentPageLocked() {
+        const p = PAGES[state.page];
+        return typeof p.puzzleIndex === 'number' && !state.solved[p.puzzleIndex];
+      }
+
+      function updateNav() {
+        const p = PAGES[state.page];
+        const locked = isCurrentPageLocked();
+
+        prevBtn.disabled = state.page === 0;
+        if (state.page === PAGES.length - 1) {
+          nextBtn.textContent = '🔄 Read Again';
+          nextBtn.disabled = false;
+          nextBtn.classList.add('pulse-ready');
+        } else if (state.page === 0) {
+          nextBtn.textContent = 'Start ➡️';
+          nextBtn.disabled = false;
+          nextBtn.classList.add('pulse-ready');
+        } else {
+          nextBtn.textContent = locked ? '🔒 Solve First' : 'Next ➡️';
+          nextBtn.disabled = false;
+          nextBtn.classList.toggle('pulse-ready', typeof p.puzzleIndex === 'number' && !locked);
+        }
+
+        skipBtn.hidden = !locked;
+        updateDots();
+      }
+
+      function renderPage() {
+        stopSpeech();
+        const p = PAGES[state.page];
+        stage.innerHTML = '';
+
+        const card = document.createElement('section');
+        card.className = 'book-card' + (p.isCover ? ' cover-layout' : p.isSpotDiff ? ' spot-layout' : '');
+
+        if (p.isCover) {
+          card.innerHTML = `
+            <div class="cover-inner">
+              <div class="cover-art">${ART.cover}</div>
+              <h1 class="cover-title">Caroline and Élodie’s Big Grosse Pointe Adventure!</h1>
+              <p class="cover-sub">With adventurous Violet (2), baby Isla (8 months), Ms. Rachel, and Grandma Tita—featuring 6 leveled-up puzzles including Find 5 Differences!</p>
+              <button class="primary-btn" id="startBookBtn" type="button">⛵ Start the Adventure! 🎶</button>
+            </div>
+          `;
+          card.querySelector('#startBookBtn').addEventListener('click', () => {
+            SFX.win();
+            goToPage(1);
+          });
+        } else if (p.isSpotDiff) {
+          renderSpotDiffPage(card, p);
+        } else {
+          const artPane = document.createElement('div');
+          artPane.className = 'art-pane';
+          artPane.innerHTML = `
+            <div class="art-frame">
+              <span class="page-badge">Page ${state.page} of ${PAGES.length - 1}</span>
+              ${p.art}
+            </div>
+          `;
+
+          const storyPane = document.createElement('div');
+          storyPane.className = 'story-pane';
+
+          const h2 = document.createElement('h2');
+          h2.className = 'page-title';
+          h2.textContent = p.title;
+          storyPane.appendChild(h2);
+
+          const textWrap = document.createElement('div');
+          textWrap.className = 'story-text';
+          textWrap.innerHTML = p.paragraphs.map((para) => `<p>${para}</p>`).join('');
+          storyPane.appendChild(textWrap);
+
+          if (p.puzzleIndex === 0) renderPuzzle0(storyPane);
+          if (p.puzzleIndex === 1) renderPuzzle1(storyPane);
+          if (p.puzzleIndex === 2) renderPuzzle2(storyPane);
+          if (p.puzzleIndex === 3) renderPuzzle3(storyPane);
+          if (p.puzzleIndex === 4) renderPuzzle4(storyPane);
+
+          if (p.isEnding) {
+            const starsEarned = state.solved.filter(Boolean).length;
+            const endBox = document.createElement('div');
+            endBox.className = 'puzzle-box solved';
+            endBox.innerHTML = `
+              <div class="puzzle-header">
+                <span>🏆 Adventure Complete!</span>
+                <span>${starsEarned} / 6 Stars</span>
+              </div>
+              <div class="feedback success">
+                Way to go, Caroline! Best day ever in Grosse Pointe with Élodie, Violet, Isla, Ms. Rachel, and Grandma Tita! ⛵🎶💛
+              </div>
+            `;
+            storyPane.appendChild(endBox);
+          }
+
+          card.appendChild(artPane);
+          card.appendChild(storyPane);
+        }
+
+        stage.appendChild(card);
+        updateStars();
+        updateNav();
+        preloadPageImage(state.page + 1);
+      }
+
+      function resetBook() {
+        state.page = 0;
+        state.solved = [false, false, false, false, false, false];
+        state.blendStep = 0;
+        state.rhymeStep = 0;
+        state.countedBubbles = Array(12).fill(false);
+        state.wordStep = 0;
+        state.foundDiffs = [false, false, false, false, false];
+        state.hintDiffIdx = -1;
+        renderPage();
+      }
+
+      function goToPage(nextIdx) {
+        if (nextIdx < 0 || nextIdx >= PAGES.length) return;
+        state.page = nextIdx;
+        SFX.page();
+        renderPage();
+        if (state.page === PAGES.length - 1) {
+          setTimeout(() => launchConfetti(100), 250);
+        }
+      }
+
+      prevBtn.addEventListener('click', () => {
+        if (state.page > 0) goToPage(state.page - 1);
+      });
+
+      nextBtn.addEventListener('click', () => {
+        if (state.page === PAGES.length - 1) {
+          SFX.tap();
+          resetBook();
+          return;
+        }
+        if (isCurrentPageLocked()) {
+          SFX.wrong();
+          const fb = stage.querySelector('.feedback');
+          if (fb) {
+            fb.className = 'feedback hint';
+            fb.textContent = '✨ Solve the puzzle above to unlock the next page!';
+          }
+          return;
+        }
+        goToPage(state.page + 1);
+      });
+
+      skipBtn.addEventListener('click', () => goToPage(state.page + 1));
+
+      const soundBtn = document.getElementById('soundToggleBtn');
+      soundBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundBtn.classList.toggle('active', soundEnabled);
+        soundBtn.textContent = soundEnabled ? '🔊 Sound' : '🔇 Muted';
+        if (soundEnabled) SFX.tap();
+      });
+
+      const readBtn = document.getElementById('readAloudBtn');
+      readBtn.addEventListener('click', () => {
+        if (readBtn.classList.contains('active')) {
+          stopSpeech();
+          return;
+        }
+        const p = PAGES[state.page];
+        const plain = p.readText || (
+          p.title + '. ' + p.paragraphs.map((html) => html.replace(/<[^>]+>/g, '')).join(' ')
+        );
+        playPageNarration(p.id, plain);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+          if (!isCurrentPageLocked() && state.page < PAGES.length - 1) goToPage(state.page + 1);
+        } else if (e.key === 'ArrowLeft') {
+          if (state.page > 0) goToPage(state.page - 1);
+        }
+      });
+
+      let touchStartX = 0;
+      let touchStartY = 0;
+      stage.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].clientX;
+        touchStartY = e.changedTouches[0].clientY;
+      }, { passive: true });
+
+      stage.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (dx < 0 && !isCurrentPageLocked() && state.page < PAGES.length - 1) goToPage(state.page + 1);
+          else if (dx > 0 && state.page > 0) goToPage(state.page - 1);
+        }
+      }, { passive: true });
+
+      renderPage();
+    })();
+  </script>
+</body>
+</html>
