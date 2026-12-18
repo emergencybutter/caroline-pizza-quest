@@ -77,6 +77,13 @@
       z-index: 5;
     }
 
+    .brand-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .brand-pill {
       display: inline-flex;
       align-items: center;
@@ -810,7 +817,10 @@
 
   <div class="app">
     <header class="topbar">
-      <div class="brand-pill">🦄 Caroline's Pizza Quest</div>
+      <div class="brand-group">
+        <a href="./index.html" class="icon-btn" style="text-decoration: none;" aria-label="Back to Storybook Library">📚 Library</a>
+        <div class="brand-pill">🦄 Caroline's Pizza Quest</div>
+      </div>
 
       <div class="stars-bar" aria-label="Puzzle stars earned">
         <span class="star-slot" data-star="0" title="Letter Puzzle">⭐</span>
