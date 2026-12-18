@@ -99,7 +99,39 @@
       flex-direction: column;
       align-items: center;
       gap: 12px;
+      position: relative;
     }
+
+    .hero-top-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .lang-toggle {
+      appearance: none;
+      border: 2px solid #e2d4ff;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--purple-dark);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 6px 18px rgba(124, 77, 255, 0.12);
+      touch-action: manipulation;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .lang-toggle:hover { transform: translateY(-2px); background: #ffffff; }
+    .lang-toggle:active { transform: scale(0.96); }
 
     .hero-badge {
       display: inline-flex;
@@ -511,15 +543,22 @@
 
   <div class="page">
     <header class="hero">
-      <div class="hero-badge">📚 Interactive Read-Aloud Storybooks</div>
-      <h1 class="hero-title">Caroline’s Storybook Library</h1>
-      <p class="hero-sub">
+      <div class="hero-top-row">
+        <div class="hero-badge" id="heroBadge">📚 Interactive Read-Aloud Storybooks</div>
+        <button id="langToggleBtn" class="lang-toggle" type="button" aria-label="Switch language">🇫🇷 Français</button>
+      </div>
+      <h1 class="hero-title" id="heroTitle">Caroline’s Storybook Library</h1>
+      <p class="hero-sub" id="heroSub">
         Pick an adventure below to read, listen along with narration, and collect puzzle stars!
       </p>
 
       <nav class="filter-bar" id="filterBar" aria-label="Filter books by language">
         <!-- Filter buttons rendered by script -->
       </nav>
+
+      <a href="./puzzles/index.html" id="puzzlesLink" class="filter-btn" style="text-decoration:none;background:linear-gradient(180deg,#fff6d6,#ffe9a8);border-color:#ffd04d;color:#8c5100;margin-top:4px;">
+        🧩 Open 41-Puzzle Playground ➡️
+      </a>
     </header>
 
     <main class="books-grid" id="booksGrid" aria-live="polite">
@@ -537,7 +576,7 @@
       </div>
     </noscript>
 
-    <footer class="library-footer">
+    <footer class="library-footer" id="libraryFooter">
       Made with 💖 for Caroline &amp; Élodie
     </footer>
   </div>
@@ -632,12 +671,63 @@
         }
       ];
 
+      const LANG_KEY = 'caro_lang_v1';
+      let uiLang = 'en';
+      try {
+        const savedLang = localStorage.getItem(LANG_KEY);
+        if (savedLang === 'fr' || savedLang === 'en') uiLang = savedLang;
+      } catch (_) {}
+
+      const UI_COPY = {
+        en: {
+          pageTitle: "Caroline's Storybook Library",
+          badge: '📚 Interactive Read-Aloud Storybooks',
+          title: 'Caroline’s Storybook Library',
+          sub: 'Pick an adventure below to read, listen along with narration, and collect puzzle stars!',
+          allBooks: '✨ All Books',
+          puzzlesBtn: '🧩 Open 41-Puzzle Playground ➡️',
+          footer: 'Made with 💖 for Caroline & Élodie',
+          toggleBtn: '🇫🇷 Français'
+        },
+        fr: {
+          pageTitle: 'Bibliothèque d’histoires de Caroline',
+          badge: '📚 Histoires interactives avec lecture audio',
+          title: 'Bibliothèque de Caroline',
+          sub: 'Choisis une aventure ci-dessous pour lire, écouter l’histoire et gagner des étoiles !',
+          allBooks: '✨ Tous les livres',
+          puzzlesBtn: '🧩 Ouvrir les 41 Jeux & Casse-têtes ➡️',
+          footer: 'Fait avec 💖 pour Caroline & Élodie',
+          toggleBtn: '🇺🇸 English'
+        }
+      };
+
       const gridEl = document.getElementById('booksGrid');
       const filterBarEl = document.getElementById('filterBar');
+      const langToggleBtn = document.getElementById('langToggleBtn');
 
       let activeFilter = 'all';
       let currentAudio = null;
       let playingBookId = null;
+
+      function applyUiLang() {
+        const c = UI_COPY[uiLang];
+        document.documentElement.lang = uiLang;
+        document.title = c.pageTitle;
+        document.getElementById('heroBadge').textContent = c.badge;
+        document.getElementById('heroTitle').textContent = c.title;
+        document.getElementById('heroSub').textContent = c.sub;
+        document.getElementById('puzzlesLink').textContent = c.puzzlesBtn;
+        document.getElementById('libraryFooter').textContent = c.footer;
+        langToggleBtn.textContent = c.toggleBtn;
+      }
+
+      langToggleBtn.addEventListener('click', () => {
+        uiLang = uiLang === 'en' ? 'fr' : 'en';
+        try { localStorage.setItem(LANG_KEY, uiLang); } catch (_) {}
+        applyUiLang();
+        renderFilters();
+        renderBooks();
+      });
 
       function stopAudio() {
         if (currentAudio) {
@@ -693,7 +783,7 @@
         const frCount = BOOKS.filter((b) => b.lang === 'fr').length;
 
         const filters = [
-          { id: 'all', label: '✨ All Books', count: BOOKS.length },
+          { id: 'all', label: UI_COPY[uiLang].allBooks, count: BOOKS.length },
           { id: 'en', label: '🇺🇸 English', count: enCount },
           { id: 'fr', label: '🇫🇷 Français', count: frCount }
         ];
@@ -786,6 +876,7 @@
         updateListenButtons();
       }
 
+      applyUiLang();
       renderFilters();
       renderBooks();
     })();
