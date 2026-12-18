@@ -964,26 +964,102 @@
       }
 
       // =========================================================
-      // 3. SPEECH SYNTHESIS (Read Aloud)
+      // 3. STUDIO NEURAL NARRATION (MP3 with Web Speech fallback)
       // =========================================================
+      let currentNarration = null;
+      let currentPhonics = null;
+
+      function setReadButtonState(playing) {
+        const btn = document.getElementById('readAloudBtn');
+        btn.classList.toggle('active', playing);
+        btn.textContent = playing ? '⏹️ Stop' : '🗣️ Read to Me';
+      }
+
       function stopSpeech() {
+        if (currentNarration) {
+          currentNarration.pause();
+          currentNarration.currentTime = 0;
+          currentNarration = null;
+        }
+        if (currentPhonics) {
+          currentPhonics.pause();
+          currentPhonics.currentTime = 0;
+          currentPhonics = null;
+        }
         if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
         }
-        document.getElementById('readAloudBtn').classList.remove('active');
+        setReadButtonState(false);
       }
 
-      function speakText(text) {
+      function pickBestFallbackVoice() {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        return (
+          voices.find((v) => /natural|neural|aria|ava|emma|samantha|google us english/i.test(v.name) && /^en/i.test(v.lang)) ||
+          voices.find((v) => /^en-US/i.test(v.lang)) ||
+          voices.find((v) => /^en/i.test(v.lang)) ||
+          null
+        );
+      }
+
+      function speakFallback(text) {
         if (!('speechSynthesis' in window)) return;
-        stopSpeech();
         const utter = new SpeechSynthesisUtterance(text);
-        utter.rate = 0.92;
-        utter.pitch = 1.08;
-        const btn = document.getElementById('readAloudBtn');
-        btn.classList.add('active');
-        utter.onend = () => btn.classList.remove('active');
-        utter.onerror = () => btn.classList.remove('active');
+        const voice = pickBestFallbackVoice();
+        if (voice) utter.voice = voice;
+        utter.rate = 0.94;
+        utter.pitch = 1.04;
+        setReadButtonState(true);
+        utter.onend = () => setReadButtonState(false);
+        utter.onerror = () => setReadButtonState(false);
         window.speechSynthesis.speak(utter);
+      }
+
+      function playPageNarration(pageId, fallbackText) {
+        stopSpeech();
+        const audio = new Audio(`audio/${pageId}.mp3`);
+        currentNarration = audio;
+        setReadButtonState(true);
+        audio.onended = () => {
+          if (currentNarration === audio) {
+            currentNarration = null;
+            setReadButtonState(false);
+          }
+        };
+        audio.onerror = () => {
+          if (currentNarration === audio) {
+            currentNarration = null;
+            speakFallback(fallbackText);
+          }
+        };
+        audio.play().catch(() => {
+          if (currentNarration === audio) {
+            currentNarration = null;
+            speakFallback(fallbackText);
+          }
+        });
+      }
+
+      function playPhonicsSound(letterChar, fallbackSound) {
+        if (!soundEnabled) return;
+        if (currentPhonics) {
+          currentPhonics.pause();
+          currentPhonics.currentTime = 0;
+        }
+        const audio = new Audio(`audio/sound_${letterChar.toLowerCase()}.mp3`);
+        currentPhonics = audio;
+        audio.onerror = () => {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(fallbackSound);
+            const v = pickBestFallbackVoice();
+            if (v) u.voice = v;
+            u.rate = 0.85;
+            window.speechSynthesis.speak(u);
+          }
+        };
+        audio.play().catch(() => {});
       }
 
       // =========================================================
@@ -1449,12 +1525,7 @@
               SFX.tap();
               tile.classList.add('glow');
               setTimeout(() => tile.classList.remove('glow'), 400);
-              if (soundEnabled && 'speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-                const u = new SpeechSynthesisUtterance(tile.dataset.sound);
-                u.rate = 0.85;
-                window.speechSynthesis.speak(u);
-              }
+              playPhonicsSound(tile.textContent.trim(), tile.dataset.sound);
             });
           });
 
@@ -1796,7 +1867,7 @@
         const plain = p.readText || (
           p.title + '. ' + p.paragraphs.map((html) => html.replace(/<[^>]+>/g, '')).join(' ')
         );
-        speakText(plain);
+        playPageNarration(p.id, plain);
       });
 
       // Keyboard Navigation (Computers)
