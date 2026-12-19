@@ -49,7 +49,7 @@
         radial-gradient(circle at 88% 14%, #d6f5ff 0%, transparent 40%),
         radial-gradient(circle at 50% 95%, #fff3c4 0%, transparent 45%),
         linear-gradient(160deg, var(--bg-sky-1), var(--bg-sky-2));
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     h1, h2, h3, .display-font {
@@ -67,8 +67,10 @@
       position: relative;
     }
 
-    /* Top Bar */
+    /* Top Bar — always pinned so Read to Me stays visible while scrolling */
     .topbar {
+      position: sticky;
+      top: 0;
       width: 100%;
       max-width: 1120px;
       display: flex;
@@ -76,7 +78,28 @@
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
-      z-index: 5;
+      z-index: 30;
+      padding: 8px 12px;
+      border-radius: 22px;
+      background: rgba(255, 251, 248, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 6px 20px rgba(44, 39, 72, 0.09);
+    }
+
+    #readAloudBtn {
+      background: linear-gradient(180deg, #fff5d6, #ffe399);
+      border-color: #ffb800;
+      color: #7a4500;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    #readAloudBtn.active {
+      background: linear-gradient(180deg, #ff6c9a, #ff457d);
+      border-color: #d9386a;
+      color: #ffffff;
     }
 
     .brand-group {
