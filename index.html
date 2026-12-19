@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Caroline's Storybook Library</title>
+  <meta name="theme-color" content="#7c4dff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Storybooks" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -477,6 +484,107 @@
       50% { transform: scale(1.04); }
     }
 
+    /* Offline PWA Panel */
+    .offline-panel {
+      background: rgba(255, 255, 255, 0.94);
+      border: 2.5px solid #e7dcff;
+      border-radius: 22px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 10px 26px rgba(79, 43, 128, 0.09);
+      width: 100%;
+      max-width: 780px;
+      margin-top: 6px;
+      text-align: left;
+    }
+
+    .offline-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .offline-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .offline-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .offline-desc {
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+    }
+
+    .offline-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .offline-btn {
+      appearance: none;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #ffffff;
+      background: linear-gradient(180deg, #8e63ff, #6c3eff);
+      box-shadow: 0 4px 0 var(--purple-dark);
+      touch-action: manipulation;
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+
+    .offline-btn:active:not(:disabled) { transform: translateY(2px); }
+    .offline-btn:disabled { opacity: 0.65; cursor: default; }
+
+    .offline-btn.ready {
+      background: linear-gradient(180deg, #2be0a4, #14b881);
+      box-shadow: 0 4px 0 #0d8d62;
+    }
+
+    .offline-btn.install {
+      background: linear-gradient(180deg, #ff70ae, #ff4593);
+      box-shadow: 0 4px 0 var(--pink-dark);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #efe8ff;
+      border-radius: 999px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .progress-track.show { display: block; }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff5fa2, #7c4dff, #1fd196);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
     /* Footer */
     .library-footer {
       text-align: center;
@@ -559,6 +667,22 @@
       <a href="./puzzles/index.html" id="puzzlesLink" class="filter-btn" style="text-decoration:none;background:linear-gradient(180deg,#fff6d6,#ffe9a8);border-color:#ffd04d;color:#8c5100;margin-top:4px;">
         🧩 Open 41-Puzzle Playground ➡️
       </a>
+
+      <section class="offline-panel" aria-label="Offline download controls">
+        <div class="offline-row">
+          <div class="offline-info">
+            <span class="offline-title" id="offlineTitle">✈️ Offline Tablet Mode</span>
+            <span class="offline-desc" id="offlineDesc">Save all 3 books, 41 puzzle games, watercolor illustrations, and voice audio (~43 MB) for no Wi-Fi!</span>
+          </div>
+          <div class="offline-actions">
+            <button class="offline-btn" id="downloadOfflineBtn" type="button">📥 Save All Offline</button>
+            <button class="offline-btn install" id="installAppBtn" type="button" hidden>📲 Install App</button>
+          </div>
+        </div>
+        <div class="progress-track" id="offlineProgressTrack">
+          <div class="progress-fill" id="offlineProgressFill"></div>
+        </div>
+      </section>
     </header>
 
     <main class="books-grid" id="booksGrid" aria-live="polite">
@@ -879,6 +1003,97 @@
       applyUiLang();
       renderFilters();
       renderBooks();
+
+      // =========================================================
+      // OFFLINE PWA (Service Worker + Install App + Full Cache)
+      // =========================================================
+      const offlineTitle = document.getElementById('offlineTitle');
+      const offlineDesc = document.getElementById('offlineDesc');
+      const downloadBtn = document.getElementById('downloadOfflineBtn');
+      const installBtn = document.getElementById('installAppBtn');
+      const progressTrack = document.getElementById('offlineProgressTrack');
+      const progressFill = document.getElementById('offlineProgressFill');
+      let swReg = null;
+      let deferredInstall = null;
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstall = e;
+        installBtn.hidden = false;
+      });
+
+      installBtn.addEventListener('click', async () => {
+        if (!deferredInstall) return;
+        deferredInstall.prompt();
+        await deferredInstall.userChoice;
+        deferredInstall = null;
+        installBtn.hidden = true;
+      });
+
+      async function sendToSW(msg) {
+        if (!('serviceWorker' in navigator)) return;
+        const reg = swReg || await navigator.serviceWorker.ready;
+        const target = reg.active || navigator.serviceWorker.controller;
+        if (target) target.postMessage(msg);
+      }
+
+      function updateOfflineUI(done, total, isFinal) {
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        progressFill.style.width = pct + '%';
+        if (done >= total && total > 0) {
+          progressTrack.classList.remove('show');
+          downloadBtn.disabled = false;
+          downloadBtn.classList.add('ready');
+          downloadBtn.textContent = '✅ Saved Offline';
+          offlineTitle.textContent = '✅ Ready for Airplane Mode!';
+          offlineDesc.textContent = `All ${total} files (3 books, 41 puzzle games, illustrations & audio) are saved on this device.`;
+        } else if (isFinal) {
+          downloadBtn.disabled = false;
+          downloadBtn.textContent = '📥 Retry Offline Save';
+          offlineDesc.textContent = `Saved ${done} / ${total} files. Tap again on Wi-Fi to finish.`;
+        } else {
+          offlineDesc.textContent = `Saving books & games for offline play… ${done} / ${total} (${pct}%)`;
+        }
+      }
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.addEventListener('message', (event) => {
+          const d = event.data || {};
+          if (d.type === 'STATUS') {
+            if (d.done >= d.total && d.total > 0) {
+              updateOfflineUI(d.done, d.total, true);
+            } else if (d.done > 0) {
+              offlineDesc.textContent = `${d.done} of ${d.total} files cached so far. Tap Save All Offline to download everything!`;
+            }
+          } else if (d.type === 'PROGRESS') {
+            progressTrack.classList.add('show');
+            updateOfflineUI(d.done, d.total, false);
+          } else if (d.type === 'DONE') {
+            updateOfflineUI(d.done, d.total, true);
+          }
+        });
+
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).then(async (reg) => {
+          swReg = reg;
+          await navigator.serviceWorker.ready;
+          sendToSW({ type: 'CHECK_STATUS' });
+        }).catch(() => {
+          offlineDesc.textContent = 'Offline caching activates automatically when opened via GitHub Pages (HTTPS).';
+          downloadBtn.disabled = true;
+        });
+      }
+
+      downloadBtn.addEventListener('click', async () => {
+        downloadBtn.disabled = true;
+        downloadBtn.classList.remove('ready');
+        downloadBtn.textContent = '⏳ Saving…';
+        progressTrack.classList.add('show');
+        progressFill.style.width = '5%';
+        if (navigator.storage && navigator.storage.persist) {
+          try { await navigator.storage.persist(); } catch (_) {}
+        }
+        await sendToSW({ type: 'DOWNLOAD_ALL' });
+      });
     })();
   </script>
 </body>
