@@ -1,9 +1,21 @@
-const CACHE_NAME = 'kiddos-books-v1';
+const CACHE_NAME = 'kiddos-books-v2';
+
+// Strip the `redirected` flag (Cloudflare Pages 308-redirects .html URLs,
+// and Chrome rejects serving `redirected: true` responses from a Service Worker)
+async function cleanResponse(resp) {
+  if (!resp || !resp.redirected) return resp;
+  const body = await resp.arrayBuffer();
+  const headers = new Headers(resp.headers);
+  return new Response(body, {
+    status: resp.status,
+    statusText: resp.statusText,
+    headers
+  });
+}
 
 // Core shell cached automatically on SW install
 const CORE_SHELL = [
   './',
-  './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
@@ -140,9 +152,17 @@ const ALL_ASSETS = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_SHELL))
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await Promise.all(CORE_SHELL.map(async (asset) => {
+      try {
+        const resp = await fetch(asset, { cache: 'no-cache' });
+        if (resp && resp.status === 200) {
+          await cache.put(asset, await cleanResponse(resp));
+        }
+      } catch (_) {}
+    }));
+  })());
   self.skipWaiting();
 });
 
@@ -196,6 +216,14 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
+
+    // Normalize Book 1 URL variants (Cloudflare Pretty URLs / legacy links)
+    const p = url.pathname;
+    if (/\/caroline-pizza-quest(\/|\/index\.html)?$/i.test(p)) {
+      const book1 = await cache.match('./caroline-pizza-quest.html', { ignoreSearch: true });
+      if (book1) return book1;
+    }
+
     const cached = await cache.match(req, { ignoreSearch: true });
     if (cached) {
       if (req.headers.has('range')) {
@@ -204,19 +232,30 @@ self.addEventListener('fetch', (event) => {
       return cached;
     }
 
+    // Check alternate .html / trailing-slash forms in cache
+    if (p.endsWith('/')) {
+      const idxMatch = await cache.match(p + 'index.html', { ignoreSearch: true });
+      if (idxMatch) return idxMatch;
+    } else if (!p.includes('.')) {
+      const htmlMatch = await cache.match(p + '.html', { ignoreSearch: true })
+        || await cache.match(p + '/index.html', { ignoreSearch: true });
+      if (htmlMatch) return htmlMatch;
+    }
+
     try {
       const networkResp = await fetch(req);
       if (networkResp && networkResp.status === 200) {
-        cache.put(req, networkResp.clone());
+        const cleaned = await cleanResponse(networkResp.clone());
+        await cache.put(req, cleaned.clone());
+        return cleaned;
       }
       return networkResp;
     } catch {
-      // Offline fallback for directory URLs (e.g. ./brooklyn-paris/ -> ./brooklyn-paris/index.html)
-      if (url.pathname.endsWith('/')) {
-        const idxMatch = await cache.match(url.pathname + 'index.html');
+      if (p.endsWith('/')) {
+        const idxMatch = await cache.match(p + 'index.html', { ignoreSearch: true });
         if (idxMatch) return idxMatch;
       }
-      return new Response('Offline — please connect to Wi-Fi once and tap Download All Books.', {
+      return new Response('Offline — please connect to Wi-Fi once and tap Save All Offline.', {
         status: 503,
         headers: { 'Content-Type': 'text/plain; charset=utf-8' }
       });
@@ -264,7 +303,7 @@ self.addEventListener('message', (event) => {
             if (!existing) {
               const resp = await fetch(asset, { cache: 'no-cache' });
               if (resp && resp.status === 200) {
-                await cache.put(asset, resp);
+                await cache.put(asset, await cleanResponse(resp));
               }
             }
           } catch (_) {
