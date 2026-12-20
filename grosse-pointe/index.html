@@ -376,6 +376,41 @@
       color: var(--mint-dark);
     }
 
+    .puzzle-read-btn {
+      appearance: none;
+      border: 2px solid #ffb800;
+      background: linear-gradient(180deg, #fff8dc, #ffe499);
+      color: #7a4500;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 3px 0 #e6a600;
+      touch-action: manipulation;
+      white-space: nowrap;
+      transition: transform 0.12s ease;
+    }
+
+    .puzzle-read-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #e6a600;
+    }
+
+    .choice-btn.pic-only {
+      min-width: 84px;
+      min-height: 82px;
+      padding: 12px;
+    }
+
+    .choice-btn.pic-only .emoji {
+      font-size: 2.55rem;
+    }
+
     .puzzle-prompt {
       margin: 0;
       font-size: clamp(1rem, 1.6vw, 1.14rem);
@@ -1117,6 +1152,34 @@
         audio.play().catch(() => {});
       }
 
+      function playPuzzlePrompt(clipId, fallbackText) {
+        stopSpeech();
+        const audio = new Audio(`audio/${clipId}.mp3`);
+        currentNarration = audio;
+        audio.onended = () => {
+          if (currentNarration === audio) currentNarration = null;
+        };
+        audio.onerror = () => {
+          if (currentNarration === audio) {
+            currentNarration = null;
+            speakFallback(fallbackText);
+          }
+        };
+        audio.play().catch(() => {
+          if (currentNarration === audio) {
+            currentNarration = null;
+            speakFallback(fallbackText);
+          }
+        });
+      }
+
+      function wirePuzzleReadBtn(box, clipId, fallbackText) {
+        const btn = box.querySelector('.puzzle-read-btn');
+        if (btn) {
+          btn.addEventListener('click', () => playPuzzlePrompt(clipId, fallbackText));
+        }
+      }
+
       // =========================================================
       // 4. WATERCOLOR STORYBOOK ILLUSTRATIONS
       // =========================================================
@@ -1346,9 +1409,9 @@
           box.innerHTML = `
             <div class="puzzle-header">
               <span>✨ Two-Letter Sounds (1 of 2)</span>
-              <span>Tap the starting blend!</span>
+              <button class="puzzle-read-btn" type="button">🗣️ Read Puzzle</button>
             </div>
-            <p class="puzzle-prompt">Which two letters start the word <strong>⛵ ___IP (SHIP)</strong>?</p>
+            <p class="puzzle-prompt">Which two letters start the word <strong>⛵ _ _ I P</strong>?</p>
             <div class="choice-row">
               <button class="choice-btn big-letter" data-ok="1" type="button">SH</button>
               <button class="choice-btn big-letter" data-ok="0" type="button">CH</button>
@@ -1356,13 +1419,14 @@
             </div>
             <div class="feedback" id="p0Feedback"></div>
           `;
+          wirePuzzleReadBtn(box, 'pz_blend1', 'Which two letters make the starting sound of ship? S-H, C-H, or T-H?');
         } else if (step === 1) {
           box.innerHTML = `
             <div class="puzzle-header">
               <span>✨ Two-Letter Sounds (2 of 2)</span>
-              <span>One more blend!</span>
+              <button class="puzzle-read-btn" type="button">🗣️ Read Puzzle</button>
             </div>
-            <p class="puzzle-prompt">Which two letters start the word <strong>🐸 ___OG (FROG)</strong>?</p>
+            <p class="puzzle-prompt">Which two letters start the word <strong>🐸 _ _ O G</strong>?</p>
             <div class="choice-row">
               <button class="choice-btn big-letter" data-ok="0" type="button">PL</button>
               <button class="choice-btn big-letter" data-ok="1" type="button">FR</button>
@@ -1370,6 +1434,7 @@
             </div>
             <div class="feedback" id="p0Feedback"></div>
           `;
+          wirePuzzleReadBtn(box, 'pz_blend2', 'Which two letters make the starting sound of frog? P-L, F-R, or S-T?');
         } else {
           box.innerHTML = `
             <div class="puzzle-header">
@@ -1425,32 +1490,34 @@
           box.innerHTML = `
             <div class="puzzle-header">
               <span>✨ Odd-One-Out Rhymes (1 of 2)</span>
-              <span>Which does NOT rhyme?</span>
+              <button class="puzzle-read-btn" type="button">🗣️ Read Puzzle</button>
             </div>
-            <p class="puzzle-prompt">Three words rhyme! Tap the <strong>ONE</strong> word that does <strong>NOT</strong> rhyme:</p>
+            <p class="puzzle-prompt">Three words rhyme! Tap the <strong>ONE</strong> picture that does <strong>NOT</strong> rhyme:</p>
             <div class="choice-row">
-              <button class="choice-btn" data-ok="0" type="button"><span class="emoji">🎂</span><span class="label">CAKE</span></button>
-              <button class="choice-btn" data-ok="0" type="button"><span class="emoji">🌊</span><span class="label">LAKE</span></button>
-              <button class="choice-btn" data-ok="1" type="button"><span class="emoji">⛵</span><span class="label">BOAT</span></button>
-              <button class="choice-btn" data-ok="0" type="button"><span class="emoji">🐍</span><span class="label">SNAKE</span></button>
+              <button class="choice-btn pic-only" data-ok="0" type="button" aria-label="Cake"><span class="emoji">🎂</span></button>
+              <button class="choice-btn pic-only" data-ok="0" type="button" aria-label="Lake"><span class="emoji">🌊</span></button>
+              <button class="choice-btn pic-only" data-ok="1" type="button" aria-label="Boat"><span class="emoji">⛵</span></button>
+              <button class="choice-btn pic-only" data-ok="0" type="button" aria-label="Snake"><span class="emoji">🐍</span></button>
             </div>
             <div class="feedback" id="p1Feedback"></div>
           `;
+          wirePuzzleReadBtn(box, 'pz_rhyme1', 'Three words rhyme, and one does not! Cake, Lake, Boat, Snake. Tap the one picture that does not rhyme!');
         } else if (step === 1) {
           box.innerHTML = `
             <div class="puzzle-header">
               <span>✨ Odd-One-Out Rhymes (2 of 2)</span>
-              <span>Which does NOT rhyme?</span>
+              <button class="puzzle-read-btn" type="button">🗣️ Read Puzzle</button>
             </div>
-            <p class="puzzle-prompt">Tap the <strong>ONE</strong> word that does <strong>NOT</strong> rhyme with the others:</p>
+            <p class="puzzle-prompt">Tap the <strong>ONE</strong> picture that does <strong>NOT</strong> rhyme with the others:</p>
             <div class="choice-row">
-              <button class="choice-btn" data-ok="0" type="button"><span class="emoji">🌳</span><span class="label">TREE</span></button>
-              <button class="choice-btn" data-ok="0" type="button"><span class="emoji">🐝</span><span class="label">BEE</span></button>
-              <button class="choice-btn" data-ok="0" type="button"><span class="emoji">🔑</span><span class="label">KEY</span></button>
-              <button class="choice-btn" data-ok="1" type="button"><span class="emoji">🎩</span><span class="label">HAT</span></button>
+              <button class="choice-btn pic-only" data-ok="0" type="button" aria-label="Tree"><span class="emoji">🌳</span></button>
+              <button class="choice-btn pic-only" data-ok="0" type="button" aria-label="Bee"><span class="emoji">🐝</span></button>
+              <button class="choice-btn pic-only" data-ok="0" type="button" aria-label="Key"><span class="emoji">🔑</span></button>
+              <button class="choice-btn pic-only" data-ok="1" type="button" aria-label="Hat"><span class="emoji">🎩</span></button>
             </div>
             <div class="feedback" id="p1Feedback"></div>
           `;
+          wirePuzzleReadBtn(box, 'pz_rhyme2', 'Tree, Bee, Key, Hat. Tap the one picture that does not rhyme with the others!');
         } else {
           box.innerHTML = `
             <div class="puzzle-header">
@@ -1511,7 +1578,7 @@
         box.innerHTML = `
           <div class="puzzle-header">
             <span>✨ Giant Bubble Addition</span>
-            <span>${solved ? '✅ 12 Bubbles!' : 'Tap to count!'}</span>
+            <button class="puzzle-read-btn" type="button">🗣️ Read Puzzle</button>
           </div>
           <div class="bubble-tray">
             ${bubbles.map((cls, i) => `
@@ -1536,6 +1603,7 @@
           </div>
         `;
 
+        wirePuzzleReadBtn(box, 'pz_math', 'Tap the bubbles to count them, then add five blue plus four pink plus three golden bubbles!');
         box.querySelectorAll('.bubble-btn').forEach((bBtn) => {
           bBtn.addEventListener('click', () => {
             const idx = Number(bBtn.dataset.idx);
@@ -1612,24 +1680,24 @@
           box.innerHTML = `
             <div class="puzzle-header">
               <span>✨ 4-Letter Blend Words (${step + 1} of 2)</span>
-              <span>Sound it out!</span>
+              <button class="puzzle-read-btn" type="button">🗣️ Read Puzzle</button>
             </div>
             <div class="word-tiles">
               ${w.letters.map((l) => `
                 <button class="music-tile" data-sound="${l.sound}" type="button">${l.ch}</button>
               `).join('')}
             </div>
-            <p class="puzzle-prompt" style="text-align:center;">Tap each letter to hear its sound, then pick the matching picture!</p>
+            <p class="puzzle-prompt" style="text-align:center;">Tap each letter to hear its sound, then tap the matching picture!</p>
             <div class="choice-row">
               ${w.choices.map((c) => `
-                <button class="choice-btn" data-ok="${c.ok ? '1' : '0'}" type="button">
+                <button class="choice-btn pic-only" data-ok="${c.ok ? '1' : '0'}" type="button" aria-label="${c.label}">
                   <span class="emoji">${c.emoji}</span>
-                  <span class="label">${c.label}</span>
                 </button>
               `).join('')}
             </div>
             <div class="feedback" id="p3Feedback"></div>
           `;
+          wirePuzzleReadBtn(box, step === 0 ? 'pz_word1' : 'pz_word2', 'Sound out this four-letter word! Tap each letter, blend them together, and tap the matching picture!');
 
           box.querySelectorAll('.music-tile').forEach((tile) => {
             tile.addEventListener('click', () => {
@@ -1687,7 +1755,7 @@
         box.innerHTML = `
           <div class="puzzle-header">
             <span>✨ Count by 2s!</span>
-            <span>${solved ? '✅ Porch Unlocked!' : 'What comes next?'}</span>
+            <button class="puzzle-read-btn" type="button">🗣️ Read Puzzle</button>
           </div>
           <div class="stone-strip">
             <span class="stone-item">2</span>
@@ -1706,6 +1774,7 @@
           </div>
         `;
 
+        wirePuzzleReadBtn(box, 'pz_skip', 'We are counting by twos! Two, four, six, eight... what number comes next?');
         const fb = box.querySelector('#p4Feedback');
         box.querySelectorAll('.choice-btn').forEach((btn) => {
           if (solved && btn.dataset.num === '10') btn.classList.add('correct');
@@ -1745,6 +1814,7 @@
               <strong style="font-family:Fredoka,sans-serif;font-size:1.15rem;color:${solved ? 'var(--mint-dark)' : 'var(--pink-dark)'};">
                 🔍 Found: ${foundCount} / 5
               </strong>
+              <button class="puzzle-read-btn" type="button">🗣️ Read Puzzle</button>
               ${!solved ? `<button class="hint-btn" id="spotHintBtn" type="button">💡 Need a Hint?</button>` : ''}
             </div>
           </div>
@@ -1834,6 +1904,7 @@
           });
         });
 
+        wirePuzzleReadBtn(inner, 'pz_spot', 'Look closely at Picture A and Picture B of Grandma Tita’s backyard! Tap all five silly differences on either picture!');
         const hintBtn = inner.querySelector('#spotHintBtn');
         if (hintBtn) {
           hintBtn.addEventListener('click', () => {

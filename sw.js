@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kiddos-books-v3';
+const CACHE_NAME = 'kiddos-books-v4';
 
 // Strip the `redirected` flag (Cloudflare Pages 308-redirects .html URLs,
 // and Chrome rejects serving `redirected: true` responses from a Service Worker)
@@ -79,6 +79,13 @@ const ALL_ASSETS = [
   './audio/sound_p.mp3',
   './audio/sound_s.mp3',
   './audio/sound_u.mp3',
+  './audio/pz_letter.mp3',
+  './audio/pz_rhyme1.mp3',
+  './audio/pz_rhyme2.mp3',
+  './audio/pz_math.mp3',
+  './audio/pz_word1.mp3',
+  './audio/pz_word2.mp3',
+  './audio/pz_pattern.mp3',
   './brooklyn-paris/images/cover.jpg',
   './brooklyn-paris/images/p1.jpg',
   './brooklyn-paris/images/p2.jpg',
@@ -113,6 +120,13 @@ const ALL_ASSETS = [
   './brooklyn-paris/audio/sound_l.mp3',
   './brooklyn-paris/audio/sound_o.mp3',
   './brooklyn-paris/audio/sound_s.mp3',
+  './brooklyn-paris/audio/pz_letter.mp3',
+  './brooklyn-paris/audio/pz_rhyme1.mp3',
+  './brooklyn-paris/audio/pz_rhyme2.mp3',
+  './brooklyn-paris/audio/pz_math.mp3',
+  './brooklyn-paris/audio/pz_word1.mp3',
+  './brooklyn-paris/audio/pz_word2.mp3',
+  './brooklyn-paris/audio/pz_pattern.mp3',
   './grosse-pointe/images/cover.jpg',
   './grosse-pointe/images/p1.jpg',
   './grosse-pointe/images/p2.jpg',
@@ -148,7 +162,16 @@ const ALL_ASSETS = [
   './grosse-pointe/audio/sound_m.mp3',
   './grosse-pointe/audio/sound_o.mp3',
   './grosse-pointe/audio/sound_r.mp3',
-  './grosse-pointe/audio/sound_u.mp3'
+  './grosse-pointe/audio/sound_u.mp3',
+  './grosse-pointe/audio/pz_blend1.mp3',
+  './grosse-pointe/audio/pz_blend2.mp3',
+  './grosse-pointe/audio/pz_rhyme1.mp3',
+  './grosse-pointe/audio/pz_rhyme2.mp3',
+  './grosse-pointe/audio/pz_math.mp3',
+  './grosse-pointe/audio/pz_word1.mp3',
+  './grosse-pointe/audio/pz_word2.mp3',
+  './grosse-pointe/audio/pz_skip.mp3',
+  './grosse-pointe/audio/pz_spot.mp3'
 ];
 
 self.addEventListener('install', (event) => {
