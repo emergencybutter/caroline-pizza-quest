@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kiddos-books-v7';
+const CACHE_NAME = 'kiddos-books-v8';
 
 // Strip the `redirected` flag (Cloudflare Pages 308-redirects .html URLs,
 // and Chrome rejects serving `redirected: true` responses from a Service Worker)

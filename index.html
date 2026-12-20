@@ -1016,18 +1016,44 @@
       let swReg = null;
       let deferredInstall = null;
 
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (!isStandalone) {
+        installBtn.hidden = false;
+      }
+
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredInstall = e;
         installBtn.hidden = false;
+        installBtn.textContent = '📲 Install App';
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstall = null;
+        installBtn.hidden = true;
+        offlineTitle.textContent = '✅ App Installed on Home Screen!';
       });
 
       installBtn.addEventListener('click', async () => {
-        if (!deferredInstall) return;
-        deferredInstall.prompt();
-        await deferredInstall.userChoice;
-        deferredInstall = null;
-        installBtn.hidden = true;
+        if (deferredInstall) {
+          try {
+            installBtn.disabled = true;
+            await deferredInstall.prompt();
+            const choice = await deferredInstall.userChoice;
+            installBtn.disabled = false;
+            if (choice && choice.outcome === 'accepted') {
+              deferredInstall = null;
+              installBtn.hidden = true;
+              return;
+            }
+          } catch (_) {
+            installBtn.disabled = false;
+          }
+        }
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+        offlineDesc.innerHTML = isIOS
+          ? '📲 On iPad/iPhone: tap the <strong>Share</strong> button (□↑) → <strong>Add to Home Screen</strong>.'
+          : '📲 On Android Chrome: tap the <strong>⋮</strong> menu → <strong>Add to Home screen</strong> (if on a Kids / Family Link tablet, pick <strong>Create shortcut</strong> — offline mode still works 100%!).';
       });
 
       async function sendToSW(msg) {

@@ -1,7 +1,8 @@
 {
+  "id": "./",
   "name": "Caroline & Élodie Storybooks",
   "short_name": "Storybooks",
-  "description": "Interactive illustrated children's picture books with puzzles and neural narration — works completely offline!",
+  "description": "Interactive illustrated children's picture books and 44 puzzles with neural narration — works completely offline!",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -13,13 +14,25 @@
       "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
