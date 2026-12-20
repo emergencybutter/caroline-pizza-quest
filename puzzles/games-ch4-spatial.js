@@ -2,230 +2,198 @@
 (() => {
   const { register } = window.PG;
 
-  // Puzzle 23: Spot the 5 Differences (4 Watercolor Worlds: Park, Space, Dinosaurs, Mermaids)
-  register({
-    num: 23,
-    cat: 'spatial',
-    emoji: '👀',
-    title: 'Spot the 5 Differences',
-    titleFr: 'Le Jeu des 5 Différences',
-    skill: 'Visual Scanning',
-    skillFr: 'Observation fine',
-    desc: 'Compare two watercolor pictures across 4 magical worlds (Park, Space, Dinosaurs & Mermaids) and tap all 5 hidden differences!',
-    descFr: 'Compare deux illustrations aquarelle dans 4 mondes magiques (Parc, Espace, Dinosaures & Sirènes) et trouve les 5 différences !',
-    mount(api) {
-      const fr = api.isFr;
-      const SCENES = [
-        {
-          id: 'park',
-          emoji: '🧺',
-          name: fr ? 'Parc' : 'Sunny Park',
-          imgA: './images/spot-park-a.jpg',
-          imgB: './images/spot-park-b.jpg',
-          missHint: fr ? 'Regarde bien le ciel, le voilier, les fleurs et le ballon !' : 'Look closely—try scanning the sky, sailboat, flowers, and ball!',
-          diffs: [
-            { id: 'sun', x: 16.5, y: 17.5, r: 10.5, label: fr ? 'Soleil ou Nuage' : 'Smiling Sun vs. Fluffy Cloud' },
-            { id: 'butterfly', x: 52.8, y: 19.8, r: 7.5, label: fr ? 'Papillon bleu dans le ciel' : 'Blue Butterfly in Sky' },
-            { id: 'sail', x: 79.5, y: 47.5, r: 9.5, label: fr ? 'Voile rose ou turquoise' : 'Pink Sail vs. Teal Sail' },
-            { id: 'flower', x: 21.8, y: 85.2, r: 7.5, label: fr ? 'Tournesol jaune en plus' : 'Extra Yellow Sunflower' },
-            { id: 'balloon', x: 85.6, y: 85.2, r: 8.5, label: fr ? 'Ballon rouge ou violet étoilé' : 'Red Ball vs. Purple Star Ball' }
-          ]
-        },
-        {
-          id: 'space',
-          emoji: '🚀',
-          name: fr ? 'Espace' : 'Outer Space',
-          imgA: './images/spot-space-a.jpg',
-          imgB: './images/spot-space-b.jpg',
-          missHint: fr ? 'Regarde bien près de la lune, la fusée, la planète, l’alien et le rocher !' : 'Look closely at the moon, rocket, planet ring, alien, and space rock!',
-          diffs: [
-            { id: 'shooting', x: 38.5, y: 17.5, r: 9.5, label: fr ? 'Étoile filante dorée' : 'Golden Shooting Star' },
-            { id: 'rocket', x: 34.5, y: 42.5, r: 12.5, label: fr ? 'Fusée rouge ou jaune' : 'Red vs. Yellow Rocket' },
-            { id: 'ring', x: 75.5, y: 30.0, r: 16.0, label: fr ? 'Anneau rose ou bleu' : 'Pink vs. Blue Planet Ring' },
-            { id: 'crown', x: 23.5, y: 71.0, r: 8.5, label: fr ? 'Couronne dorée de l’alien' : 'Alien’s Golden Crown' },
-            { id: 'crystal', x: 81.5, y: 77.0, r: 12.0, label: fr ? 'Astéroïde orange ou cristal violet' : 'Orange Asteroid vs. Purple Crystal' }
-          ]
-        },
-        {
-          id: 'dino',
-          emoji: '🦕',
-          name: fr ? 'Dinosaures' : 'Dinosaurs',
-          imgA: './images/spot-dino-a.jpg',
-          imgB: './images/spot-dino-b.jpg',
-          missHint: fr ? 'Regarde bien le ciel, le volcan, le tricératops, le nid et le champignon !' : 'Look closely at the sky, volcano cloud, triceratops, egg nest, and mushroom!',
-          diffs: [
-            { id: 'ptero', x: 24.5, y: 17.5, r: 10.5, label: fr ? 'Ptérodactyle violet' : 'Purple Pterodactyl' },
-            { id: 'volcano', x: 81.8, y: 16.5, r: 10.5, label: fr ? 'Nuage blanc ou cœur rose' : 'White Cloud vs. Pink Heart Cloud' },
-            { id: 'hibiscus', x: 82.3, y: 49.0, r: 7.0, label: fr ? 'Fleur rouge sur le tricératops' : 'Red Flower on Triceratops' },
-            { id: 'baby', x: 22.5, y: 72.5, r: 9.0, label: fr ? 'Bébé dino qui sort de l’œuf' : 'Hatching Baby Dino' },
-            { id: 'mushroom', x: 87.8, y: 83.0, r: 9.5, label: fr ? 'Champignon rouge à pois' : 'Red Polka-Dot Mushroom' }
-          ]
-        },
-        {
-          id: 'mermaid',
-          emoji: '🧜‍♀️',
-          name: fr ? 'Sirènes' : 'Mermaids',
-          imgA: './images/spot-mermaid-a.jpg',
-          imgB: './images/spot-mermaid-b.jpg',
-          missHint: fr ? 'Regarde bien la pieuvre, la sirène, l’eau à droite, le coffre et le sable !' : 'Look closely at the octopus, mermaid tail, right water, treasure chest, and sand!',
-          diffs: [
-            { id: 'hat', x: 20.8, y: 18.0, r: 8.5, label: fr ? 'Chapeau jaune de la pieuvre' : 'Octopus’s Yellow Sun Hat' },
-            { id: 'seahorse', x: 81.8, y: 35.5, r: 9.0, label: fr ? 'Hippocampe orange' : 'Orange Seahorse' },
-            { id: 'tail', x: 59.5, y: 62.5, r: 14.5, label: fr ? 'Queue turquoise ou violette' : 'Teal vs. Purple Mermaid Tail' },
-            { id: 'chest', x: 24.0, y: 76.0, r: 12.0, label: fr ? 'Pièces d’or ou perles roses' : 'Gold Coins vs. Pink Pearls' },
-            { id: 'starfish', x: 79.0, y: 87.5, r: 9.5, label: fr ? 'Étoile de mer rose' : 'Pink Starfish on Sand' }
-          ]
-        }
-      ];
+  // Reusable Watercolor Spot-the-5-Differences Factory (Puzzles 23, 42, 43, 44)
+  function registerSpotDiffPuzzle(cfg) {
+    register({
+      num: cfg.num,
+      cat: 'spatial',
+      emoji: cfg.emoji,
+      title: cfg.title,
+      titleFr: cfg.titleFr,
+      skill: 'Visual Scanning',
+      skillFr: 'Observation fine',
+      desc: cfg.desc,
+      descFr: cfg.descFr,
+      mount(api) {
+        const fr = api.isFr;
+        const diffs = cfg.getDiffs(fr);
+        const found = new Set();
+        let hintId = null;
 
-      let sceneIdx = 0;
-      const foundByScene = SCENES.map(() => new Set());
-      let hintId = null;
-      let starAwarded = false;
+        api.setPrompt(fr
+          ? 'Observe bien l’Image A et l’Image B ! Appuie sur les 5 différences sur l’une ou l’autre image.'
+          : 'Look closely at Picture A and Picture B! Tap all 5 differences on either picture.');
+        api.root.innerHTML = '';
 
-      api.setPrompt(fr
-        ? 'Choisis un monde magique et appuie sur les 5 différences entre l’Image A et l’Image B !'
-        : 'Pick a magical world and tap all 5 differences on Picture A or Picture B!');
-      api.root.innerHTML = '';
+        const banner = api.el('div', { class: 'prompt-banner' });
+        const wrap = api.el('div', { class: 'side-by-side' });
+        const fb = api.el('div', { class: 'feedback-bar info', text: fr ? 'Appuie sur chaque différence trouvée sur A ou B !' : 'Tap any difference you spot on Picture A or Picture B!' });
 
-      const tabsRow = api.el('div', { class: 'choice-row', style: 'margin-bottom:4px;' });
-      const banner = api.el('div', { class: 'prompt-banner' });
-      const wrap = api.el('div', { class: 'side-by-side' });
-      const fb = api.el('div', { class: 'feedback-bar info', text: fr ? 'Appuie sur chaque différence trouvée sur A ou B !' : 'Tap any difference you spot on Picture A or Picture B!' });
+        function buildSceneCard(label, imgSrc, altText) {
+          const card = api.el('div', { class: 'visual-box', style: 'padding:10px;width:100%;' }, [
+            api.el('div', { text: label, style: 'font-family:Fredoka,sans-serif;font-weight:700;color:var(--purple-dark);' })
+          ]);
+          const frame = api.el('div', {
+            style: 'position:relative;width:100%;aspect-ratio:4/3;border-radius:18px;overflow:hidden;border:4px solid #fff;box-shadow:0 10px 24px rgba(79,43,128,0.14);cursor:crosshair;user-select:none;touch-action:manipulation;background:#eaf6ff;'
+          });
+          const img = api.el('img', {
+            src: imgSrc,
+            alt: altText,
+            style: 'width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;'
+          });
+          frame.appendChild(img);
 
-      function buildSceneCard(scene, found, label, imgSrc, altText) {
-        const card = api.el('div', { class: 'visual-box', style: 'padding:10px;width:100%;' }, [
-          api.el('div', { text: label, style: 'font-family:Fredoka,sans-serif;font-weight:700;color:var(--purple-dark);' })
-        ]);
-        const frame = api.el('div', {
-          style: 'position:relative;width:100%;aspect-ratio:4/3;border-radius:18px;overflow:hidden;border:4px solid #fff;box-shadow:0 10px 24px rgba(79,43,128,0.14);cursor:crosshair;user-select:none;touch-action:manipulation;background:#eaf6ff;'
-        });
-        const img = api.el('img', {
-          src: imgSrc,
-          alt: altText,
-          style: 'width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;'
-        });
-        frame.appendChild(img);
-
-        scene.diffs.forEach((d) => {
-          if (found.has(d.id)) {
-            const ring = api.el('div', {
-              style: `position:absolute;left:${d.x}%;top:${d.y}%;width:${d.r * 2}%;height:${d.r * 2 * (4 / 3)}%;transform:translate(-50%,-50%);border-radius:50%;border:4px solid #1fd196;background:rgba(31,209,150,0.18);box-shadow:0 0 0 3px #fff,0 0 14px rgba(31,209,150,0.65);pointer-events:none;`
-            });
-            frame.appendChild(ring);
-          } else if (hintId === d.id) {
-            const ring = api.el('div', {
-              style: `position:absolute;left:${d.x}%;top:${d.y}%;width:${d.r * 2.2}%;height:${d.r * 2.2 * (4 / 3)}%;transform:translate(-50%,-50%);border-radius:50%;border:4px dashed #ffb800;background:rgba(255,184,0,0.22);box-shadow:0 0 0 3px #fff;pointer-events:none;`
-            });
-            frame.appendChild(ring);
-          }
-        });
-
-        frame.addEventListener('click', (e) => handleTap(e, frame));
-        card.appendChild(frame);
-        return card;
-      }
-
-      function handleTap(e, frameEl) {
-        const scene = SCENES[sceneIdx];
-        const found = foundByScene[sceneIdx];
-        const rect = frameEl.getBoundingClientRect();
-        const px = ((e.clientX - rect.left) / rect.width) * 100;
-        const py = ((e.clientY - rect.top) / rect.height) * 100;
-        const hit = scene.diffs.find((d) => {
-          if (found.has(d.id)) return false;
-          const dx = px - d.x;
-          const dy = (py - d.y) * (3 / 4);
-          return Math.hypot(dx, dy) <= d.r + 3;
-        });
-        if (hit) {
-          found.add(hit.id);
-          hintId = null;
-          api.sfx.step();
-          fb.className = 'feedback-bar success';
-          fb.textContent = fr ? `🎉 Trouvé #${found.size} : ${hit.label} !` : `🎉 Found #${found.size}: ${hit.label}!`;
-          render();
-          if (found.size === scene.diffs.length) {
-            const allDone = foundByScene.every((s, idx) => s.size === SCENES[idx].diffs.length);
-            if (!starAwarded) {
-              starAwarded = true;
-              setTimeout(() => api.win(fr
-                ? `Œil d’aigle ! Tu as trouvé les 5 différences (${scene.name}) ! Essaie aussi les autres mondes !`
-                : `Eagle eyes! You found all 5 differences in ${scene.name}! Try the other worlds too!`), 650);
-            } else {
-              api.sfx.win();
-              fb.className = 'feedback-bar success';
-              fb.textContent = allDone
-                ? (fr ? '🏆 INCROYABLE ! Tu as terminé les 4 mondes des 5 différences !' : '🏆 AMAZING! You completed all 4 Spot-the-Difference worlds!')
-                : (fr ? `🎉 Bravo ! Toutes les différences trouvées dans ${scene.name} ! Choisis un autre monde ci-dessus !` : `🎉 Awesome! All 5 found in ${scene.name}! Pick another world above!`);
+          diffs.forEach((d) => {
+            if (found.has(d.id)) {
+              const ring = api.el('div', {
+                style: `position:absolute;left:${d.x}%;top:${d.y}%;width:${d.r * 2}%;height:${d.r * 2 * (4 / 3)}%;transform:translate(-50%,-50%);border-radius:50%;border:4px solid #1fd196;background:rgba(31,209,150,0.18);box-shadow:0 0 0 3px #fff,0 0 14px rgba(31,209,150,0.65);pointer-events:none;`
+              });
+              frame.appendChild(ring);
+            } else if (hintId === d.id) {
+              const ring = api.el('div', {
+                style: `position:absolute;left:${d.x}%;top:${d.y}%;width:${d.r * 2.2}%;height:${d.r * 2.2 * (4 / 3)}%;transform:translate(-50%,-50%);border-radius:50%;border:4px dashed #ffb800;background:rgba(255,184,0,0.22);box-shadow:0 0 0 3px #fff;pointer-events:none;`
+              });
+              frame.appendChild(ring);
             }
-          }
-        } else {
-          api.sfx.wrong();
-          fb.className = 'feedback-bar try';
-          fb.textContent = scene.missHint;
+          });
+
+          frame.addEventListener('click', (e) => handleTap(e, frame));
+          card.appendChild(frame);
+          return card;
         }
-      }
 
-      function render() {
-        const scene = SCENES[sceneIdx];
-        const found = foundByScene[sceneIdx];
-
-        tabsRow.innerHTML = '';
-        SCENES.forEach((sc, idx) => {
-          const done = foundByScene[idx].size === sc.diffs.length;
-          const active = idx === sceneIdx;
-          const btn = api.el('button', {
-            type: 'button',
-            class: 'choice-btn' + (active ? ' selected' : '') + (done ? ' correct' : ''),
-            style: 'min-height:46px;padding:8px 16px;font-size:1rem;flex-direction:row;gap:6px;',
-            text: `${sc.emoji} ${sc.name}${done ? ' ✅' : ''}`
+        function handleTap(e, frameEl) {
+          const rect = frameEl.getBoundingClientRect();
+          const px = ((e.clientX - rect.left) / rect.width) * 100;
+          const py = ((e.clientY - rect.top) / rect.height) * 100;
+          const hit = diffs.find((d) => {
+            if (found.has(d.id)) return false;
+            const dx = px - d.x;
+            const dy = (py - d.y) * (3 / 4);
+            return Math.hypot(dx, dy) <= d.r + 3;
           });
-          btn.addEventListener('click', () => {
-            if (sceneIdx === idx) return;
-            api.sfx.tap();
-            sceneIdx = idx;
+          if (hit) {
+            found.add(hit.id);
             hintId = null;
-            fb.className = 'feedback-bar info';
-            fb.textContent = fr ? 'Appuie sur chaque différence trouvée sur A ou B !' : 'Tap any difference you spot on Picture A or Picture B!';
+            api.sfx.step();
+            fb.className = 'feedback-bar success';
+            fb.textContent = fr ? `🎉 Trouvé #${found.size} : ${hit.label} !` : `🎉 Found #${found.size}: ${hit.label}!`;
             render();
-          });
-          tabsRow.appendChild(btn);
+            if (found.size === diffs.length) {
+              setTimeout(() => api.win(fr ? 'Œil d’aigle ! Tu as repéré les 5 différences cachées !' : 'Eagle eyes! You spotted all 5 hidden differences!'), 650);
+            }
+          } else {
+            api.sfx.wrong();
+            fb.className = 'feedback-bar try';
+            fb.textContent = fr ? cfg.missHintFr : cfg.missHint;
+          }
+        }
+
+        function render() {
+          banner.innerHTML = `<div class="round-pill">${fr ? `${found.size} sur ${diffs.length} différences trouvées` : `Found ${found.size} of ${diffs.length} differences`}</div><div>${fr ? 'Appuie sur chaque différence entre l’Image A et l’Image B !' : 'Tap every difference between Picture A and Picture B!'}</div>`;
+          wrap.innerHTML = '';
+          wrap.appendChild(buildSceneCard(fr ? 'Image A' : 'Picture A', cfg.imgA, `${cfg.title} — Picture A`));
+          wrap.appendChild(buildSceneCard(fr ? 'Image B' : 'Picture B', cfg.imgB, `${cfg.title} — Picture B`));
+        }
+
+        api.setHint(() => {
+          const next = diffs.find((d) => !found.has(d.id));
+          if (next) {
+            hintId = next.id;
+            fb.className = 'feedback-bar info';
+            fb.textContent = fr ? '💡 Indice : Regarde dans le cercle doré !' : '💡 Hint: Check the glowing golden circle!';
+            render();
+          }
         });
 
-        banner.innerHTML = `<div class="round-pill">${scene.emoji} ${scene.name} — ${fr ? `${found.size} / ${scene.diffs.length} trouvées` : `Found ${found.size} of ${scene.diffs.length}`}</div><div>${fr ? 'Appuie sur chaque différence entre l’Image A et l’Image B !' : 'Tap every difference between Picture A and Picture B!'}</div>`;
-        wrap.innerHTML = '';
-        wrap.appendChild(buildSceneCard(
-          scene,
-          found,
-          fr ? 'Image A' : 'Picture A',
-          scene.imgA,
-          `${scene.name} — Picture A`
-        ));
-        wrap.appendChild(buildSceneCard(
-          scene,
-          found,
-          fr ? 'Image B' : 'Picture B',
-          scene.imgB,
-          `${scene.name} — Picture B`
-        ));
+        api.root.append(banner, wrap, fb);
+        render();
       }
+    });
+  }
 
-      api.setHint(() => {
-        const scene = SCENES[sceneIdx];
-        const found = foundByScene[sceneIdx];
-        const next = scene.diffs.find((d) => !found.has(d.id));
-        if (next) {
-          hintId = next.id;
-          fb.className = 'feedback-bar info';
-          fb.textContent = fr ? '💡 Indice : Regarde dans le cercle doré !' : '💡 Hint: Check the glowing golden circle!';
-          render();
-        }
-      });
+  // Puzzle 23: Spot the 5 Differences — Sunny Park
+  registerSpotDiffPuzzle({
+    num: 23,
+    emoji: '👀',
+    title: 'Spot the 5 Differences: Sunny Park',
+    titleFr: '5 Différences : Le Parc Ensoleillé',
+    desc: 'Compare the two sunny lakeside park paintings and tap all 5 hidden differences!',
+    descFr: 'Compare les deux images aquarelle du parc et trouve les 5 différences cachées !',
+    imgA: './images/spot-park-a.jpg',
+    imgB: './images/spot-park-b.jpg',
+    missHint: 'Look closely—try scanning the sky, sailboat, flowers, and ball!',
+    missHintFr: 'Regarde bien le ciel, le voilier, les fleurs et le ballon !',
+    getDiffs: (fr) => [
+      { id: 'sun', x: 16.5, y: 17.5, r: 10.5, label: fr ? 'Soleil ou Nuage' : 'Smiling Sun vs. Fluffy Cloud' },
+      { id: 'butterfly', x: 52.8, y: 19.8, r: 7.5, label: fr ? 'Papillon bleu dans le ciel' : 'Blue Butterfly in Sky' },
+      { id: 'sail', x: 79.5, y: 47.5, r: 9.5, label: fr ? 'Voile rose ou turquoise' : 'Pink Sail vs. Teal Sail' },
+      { id: 'flower', x: 21.8, y: 85.2, r: 7.5, label: fr ? 'Tournesol jaune en plus' : 'Extra Yellow Sunflower' },
+      { id: 'balloon', x: 85.6, y: 85.2, r: 8.5, label: fr ? 'Ballon rouge ou violet étoilé' : 'Red Ball vs. Purple Star Ball' }
+    ]
+  });
 
-      api.root.append(tabsRow, banner, wrap, fb);
-      render();
-    }
+  // Puzzle 42: Spot the 5 Differences — Outer Space
+  registerSpotDiffPuzzle({
+    num: 42,
+    emoji: '🚀',
+    title: 'Spot the 5 Differences: Outer Space',
+    titleFr: '5 Différences : Dans l’Espace',
+    desc: 'Compare the two starry outer space paintings and spot all 5 cosmic differences!',
+    descFr: 'Compare les deux images de l’espace étoilé et trouve les 5 différences cosmiques !',
+    imgA: './images/spot-space-a.jpg',
+    imgB: './images/spot-space-b.jpg',
+    missHint: 'Look closely at the moon, rocket, planet ring, alien, and space rock!',
+    missHintFr: 'Regarde bien près de la lune, la fusée, la planète, l’alien et le rocher !',
+    getDiffs: (fr) => [
+      { id: 'shooting', x: 38.5, y: 17.5, r: 9.5, label: fr ? 'Étoile filante dorée' : 'Golden Shooting Star' },
+      { id: 'rocket', x: 34.5, y: 42.5, r: 12.5, label: fr ? 'Fusée rouge ou jaune' : 'Red vs. Yellow Rocket' },
+      { id: 'ring', x: 75.5, y: 30.0, r: 16.0, label: fr ? 'Anneau rose ou bleu' : 'Pink vs. Blue Planet Ring' },
+      { id: 'crown', x: 23.5, y: 71.0, r: 8.5, label: fr ? 'Couronne dorée de l’alien' : 'Alien’s Golden Crown' },
+      { id: 'crystal', x: 81.5, y: 77.0, r: 12.0, label: fr ? 'Astéroïde orange ou cristal violet' : 'Orange Asteroid vs. Purple Crystal' }
+    ]
+  });
+
+  // Puzzle 43: Spot the 5 Differences — Dinosaur Valley
+  registerSpotDiffPuzzle({
+    num: 43,
+    emoji: '🦕',
+    title: 'Spot the 5 Differences: Dinosaurs',
+    titleFr: '5 Différences : La Vallée des Dinosaures',
+    desc: 'Compare the two sunny dinosaur valley paintings and find all 5 prehistoric differences!',
+    descFr: 'Compare les deux images de la vallée des dinosaures et trouve les 5 différences !',
+    imgA: './images/spot-dino-a.jpg',
+    imgB: './images/spot-dino-b.jpg',
+    missHint: 'Look closely at the sky, volcano cloud, triceratops, egg nest, and mushroom!',
+    missHintFr: 'Regarde bien le ciel, le volcan, le tricératops, le nid et le champignon !',
+    getDiffs: (fr) => [
+      { id: 'ptero', x: 24.5, y: 17.5, r: 10.5, label: fr ? 'Ptérodactyle violet' : 'Purple Pterodactyl' },
+      { id: 'volcano', x: 81.8, y: 16.5, r: 10.5, label: fr ? 'Nuage blanc ou cœur rose' : 'White Cloud vs. Pink Heart Cloud' },
+      { id: 'hibiscus', x: 82.3, y: 49.0, r: 7.0, label: fr ? 'Fleur rouge sur le tricératops' : 'Red Flower on Triceratops' },
+      { id: 'baby', x: 22.5, y: 72.5, r: 9.0, label: fr ? 'Bébé dino qui sort de l’œuf' : 'Hatching Baby Dino' },
+      { id: 'mushroom', x: 87.8, y: 83.0, r: 9.5, label: fr ? 'Champignon rouge à pois' : 'Red Polka-Dot Mushroom' }
+    ]
+  });
+
+  // Puzzle 44: Spot the 5 Differences — Mermaid Lagoon
+  registerSpotDiffPuzzle({
+    num: 44,
+    emoji: '🧜‍♀️',
+    title: 'Spot the 5 Differences: Mermaids',
+    titleFr: '5 Différences : Le Lagon des Sirènes',
+    desc: 'Compare the two underwater mermaid lagoon paintings and spot all 5 ocean differences!',
+    descFr: 'Compare les deux images du lagon des sirènes et trouve les 5 différences sous-marines !',
+    imgA: './images/spot-mermaid-a.jpg',
+    imgB: './images/spot-mermaid-b.jpg',
+    missHint: 'Look closely at the octopus, mermaid tail, right water, treasure chest, and sand!',
+    missHintFr: 'Regarde bien la pieuvre, la sirène, l’eau à droite, le coffre et le sable !',
+    getDiffs: (fr) => [
+      { id: 'hat', x: 20.8, y: 18.0, r: 8.5, label: fr ? 'Chapeau jaune de la pieuvre' : 'Octopus’s Yellow Sun Hat' },
+      { id: 'seahorse', x: 81.8, y: 35.5, r: 9.0, label: fr ? 'Hippocampe orange' : 'Orange Seahorse' },
+      { id: 'tail', x: 59.5, y: 62.5, r: 14.5, label: fr ? 'Queue turquoise ou violette' : 'Teal vs. Purple Mermaid Tail' },
+      { id: 'chest', x: 24.0, y: 76.0, r: 12.0, label: fr ? 'Pièces d’or ou perles roses' : 'Gold Coins vs. Pink Pearls' },
+      { id: 'starfish', x: 79.0, y: 87.5, r: 9.5, label: fr ? 'Étoile de mer rose' : 'Pink Starfish on Sand' }
+    ]
   });
 
   // Puzzle 24: Tangram Shape Builder

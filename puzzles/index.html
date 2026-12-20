@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Caroline's 41-Puzzle Playground</title>
+  <title>Caroline's 44-Puzzle Playground</title>
   <meta name="theme-color" content="#7c4dff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="../manifest.json" />
@@ -852,7 +852,7 @@
       </div>
 
       <div class="star-counter" id="starCounter" title="Completed puzzles">
-        ⭐ <span id="starCountNum">0</span> / <span id="starTotalNum">41</span>
+        ⭐ <span id="starCountNum">0</span> / <span id="starTotalNum">44</span>
       </div>
 
       <div class="top-controls">
@@ -865,7 +865,7 @@
     <!-- CATALOG VIEW -->
     <section class="catalog-wrap" id="catalogWrap">
       <div class="hero">
-        <h1 class="hero-title" id="heroTitle">41 Age-6 Puzzles &amp; Games</h1>
+        <h1 class="hero-title" id="heroTitle">44 Age-6 Puzzles &amp; Games</h1>
         <p class="hero-sub" id="heroSub">
           Every computer &amp; tablet puzzle from <em>The Six-Year-Old Mind at Play</em> — tap any game below to start playing and earn stars!
         </p>
@@ -919,10 +919,10 @@
 
       const UI = {
         en: {
-          pageTitle: "Caroline's 41-Puzzle Playground",
+          pageTitle: "Caroline's 44-Puzzle Playground",
           booksBtn: '📚 Books',
           brand: '🧩 Caroline’s Puzzle Playground',
-          heroTitle: '41 Age-6 Puzzles & Games',
+          heroTitle: '44 Age-6 Puzzles & Games',
           heroSub: 'Every computer & tablet puzzle from <em>The Six-Year-Old Mind at Play</em> — tap any game below to start playing and earn stars!',
           langToggle: '🇫🇷 Français',
           voiceOn: '🗣️ Voice On',
@@ -946,10 +946,10 @@
           loadErr: 'Oops! Could not load this puzzle: '
         },
         fr: {
-          pageTitle: 'Les 41 Jeux & Casse-têtes de Caroline',
+          pageTitle: 'Les 44 Jeux & Casse-têtes de Caroline',
           booksBtn: '📚 Livres',
           brand: '🧩 Les Jeux de Caroline',
-          heroTitle: '41 Jeux & Casse-têtes (6 ans)',
+          heroTitle: '44 Jeux & Casse-têtes (6 ans)',
           heroSub: 'Tous les jeux sur tablette et ordinateur du livre — choisis un jeu ci-dessous pour jouer et gagner des étoiles !',
           langToggle: '🇺🇸 English',
           voiceOn: '🗣️ Voix On',
@@ -1219,7 +1219,7 @@
 
       function updateStarCounter() {
         document.getElementById('starCountNum').textContent = earnedStars.size;
-        document.getElementById('starTotalNum').textContent = games.length || 41;
+        document.getElementById('starTotalNum').textContent = games.length || 44;
       }
 
       function cleanupCurrentGame() {
@@ -1524,7 +1524,7 @@
     })();
   </script>
 
-  <!-- Chapter Game Modules (41 Playable Puzzles) -->
+  <!-- Chapter Game Modules (44 Playable Puzzles) -->
   <script src="./games-ch1-logic.js"></script>
   <script src="./games-ch2-literacy.js"></script>
   <script src="./games-ch3-math.js"></script>
