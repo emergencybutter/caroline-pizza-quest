@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kiddos-books-v5';
+const CACHE_NAME = 'kiddos-books-v6';
 
 // Strip the `redirected` flag (Cloudflare Pages 308-redirects .html URLs,
 // and Chrome rejects serving `redirected: true` responses from a Service Worker)
@@ -47,6 +47,12 @@ const ALL_ASSETS = [
   './puzzles/games-ch7-create.js',
   './puzzles/images/spot-park-a.jpg',
   './puzzles/images/spot-park-b.jpg',
+  './puzzles/images/spot-space-a.jpg',
+  './puzzles/images/spot-space-b.jpg',
+  './puzzles/images/spot-dino-a.jpg',
+  './puzzles/images/spot-dino-b.jpg',
+  './puzzles/images/spot-mermaid-a.jpg',
+  './puzzles/images/spot-mermaid-b.jpg',
   './images/cover.jpg',
   './images/p1.jpg',
   './images/p2.jpg',
