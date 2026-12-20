@@ -16,11 +16,11 @@
     mount(api) {
       const fr = api.isFr;
       const diffs = [
-        { id: 'sun', x: 58, y: 48, r: 30, label: fr ? 'Soleil ou Nuage' : 'Smiling Sun vs. Fluffy Cloud' },
-        { id: 'sail', x: 245, y: 120, r: 34, label: fr ? 'Voile rose ou turquoise' : 'Pink Sail vs. Teal Sail' },
-        { id: 'butterfly', x: 165, y: 66, r: 28, label: fr ? 'Papillon dans le ciel' : 'Extra Butterfly in Sky' },
-        { id: 'flower', x: 64, y: 205, r: 30, label: fr ? 'Tournesol en plus' : 'Extra Yellow Flower' },
-        { id: 'balloon', x: 268, y: 196, r: 30, label: fr ? 'Ballon rouge ou violet étoilé' : 'Red Ball vs. Purple Star Ball' }
+        { id: 'sun', x: 16.5, y: 17.5, r: 10.5, label: fr ? 'Soleil ou Nuage' : 'Smiling Sun vs. Fluffy Cloud' },
+        { id: 'butterfly', x: 52.8, y: 19.8, r: 7.5, label: fr ? 'Papillon bleu dans le ciel' : 'Blue Butterfly in Sky' },
+        { id: 'sail', x: 79.5, y: 47.5, r: 9.5, label: fr ? 'Voile rose ou turquoise' : 'Pink Sail vs. Teal Sail' },
+        { id: 'flower', x: 21.8, y: 85.2, r: 7.5, label: fr ? 'Tournesol jaune en plus' : 'Extra Yellow Sunflower' },
+        { id: 'balloon', x: 85.6, y: 85.2, r: 8.5, label: fr ? 'Ballon rouge ou violet étoilé' : 'Red Ball vs. Purple Star Ball' }
       ];
       const found = new Set();
       let hintId = null;
@@ -34,43 +34,49 @@
       const wrap = api.el('div', { class: 'side-by-side' });
       const fb = api.el('div', { class: 'feedback-bar info', text: fr ? 'Appuie sur chaque différence trouvée sur A ou B !' : 'Tap any difference you spot on Picture A or Picture B!' });
 
-      function sceneSVG(isB) {
-        const rings = diffs.map((d) => {
-          if (found.has(d.id)) return `<circle cx="${d.x}" cy="${d.y}" r="${d.r}" fill="none" stroke="#1fd196" stroke-width="5"/>`;
-          if (hintId === d.id) return `<circle cx="${d.x}" cy="${d.y}" r="${d.r + 4}" fill="rgba(255,184,0,0.22)" stroke="#ffb800" stroke-width="4" stroke-dasharray="6 4"/>`;
-          return '';
-        }).join('');
+      function buildSceneCard(label, imgSrc, altText) {
+        const card = api.el('div', { class: 'visual-box', style: 'padding:10px;width:100%;' }, [
+          api.el('div', { text: label, style: 'font-family:Fredoka,sans-serif;font-weight:700;color:var(--purple-dark);' })
+        ]);
+        const frame = api.el('div', {
+          style: 'position:relative;width:100%;aspect-ratio:4/3;border-radius:18px;overflow:hidden;border:4px solid #fff;box-shadow:0 10px 24px rgba(79,43,128,0.14);cursor:crosshair;user-select:none;touch-action:manipulation;background:#eaf6ff;'
+        });
+        const img = api.el('img', {
+          src: imgSrc,
+          alt: altText,
+          style: 'width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;'
+        });
+        frame.appendChild(img);
 
-        return `
-          <svg viewBox="0 0 320 240" class="svg-stage" style="border:4px solid #fff;box-shadow:0 8px 20px rgba(79,43,128,0.12);cursor:pointer;">
-            <rect width="320" height="148" fill="#d8f2ff"/>
-            <rect y="115" width="320" height="45" fill="#7fd3ff"/>
-            <rect y="155" width="320" height="85" fill="#9de89d"/>
-            ${isB
-              ? `<g><circle cx="46" cy="52" r="18" fill="#fff"/><circle cx="64" cy="46" r="21" fill="#fff"/><circle cx="80" cy="54" r="16" fill="#fff"/></g>`
-              : `<circle cx="58" cy="48" r="22" fill="#ffd43b" stroke="#ff9f1c" stroke-width="3"/>`}
-            <rect x="115" y="128" width="16" height="48" rx="4" fill="#9c6644"/>
-            <circle cx="123" cy="112" r="28" fill="#46b868"/>
-            ${isB ? `<text x="150" y="74" font-size="26">🦋</text>` : ''}
-            <path d="M215 142 Q245 158 275 142 Z" fill="#b5651d"/>
-            <line x1="245" y1="92" x2="245" y2="142" stroke="#5c3a21" stroke-width="4"/>
-            <polygon points="245,94 274,136 245,136" fill="${isB ? '#18b8a8' : '#ff5fa2'}"/>
-            <rect x="148" y="178" width="84" height="40" rx="8" fill="#ff8ec0" stroke="#fff" stroke-width="3"/>
-            <text x="172" y="206" font-size="24">🧺</text>
-            <text x="26" y="212" font-size="24">🌷</text>
-            ${isB ? `<text x="52" y="214" font-size="24">🌻</text>` : ''}
-            <circle cx="268" cy="196" r="16" fill="${isB ? '#7c4dff' : '#ff595e'}" stroke="#fff" stroke-width="3"/>
-            ${isB ? `<text x="259" y="202" font-size="15">⭐</text>` : ''}
-            ${rings}
-          </svg>
-        `;
+        diffs.forEach((d) => {
+          if (found.has(d.id)) {
+            const ring = api.el('div', {
+              style: `position:absolute;left:${d.x}%;top:${d.y}%;width:${d.r * 2}%;height:${d.r * 2 * (4 / 3)}%;transform:translate(-50%,-50%);border-radius:50%;border:4px solid #1fd196;background:rgba(31,209,150,0.18);box-shadow:0 0 0 3px #fff,0 0 14px rgba(31,209,150,0.65);pointer-events:none;`
+            });
+            frame.appendChild(ring);
+          } else if (hintId === d.id) {
+            const ring = api.el('div', {
+              style: `position:absolute;left:${d.x}%;top:${d.y}%;width:${d.r * 2.2}%;height:${d.r * 2.2 * (4 / 3)}%;transform:translate(-50%,-50%);border-radius:50%;border:4px dashed #ffb800;background:rgba(255,184,0,0.22);box-shadow:0 0 0 3px #fff;pointer-events:none;`
+            });
+            frame.appendChild(ring);
+          }
+        });
+
+        frame.addEventListener('click', (e) => handleTap(e, frame));
+        card.appendChild(frame);
+        return card;
       }
 
-      function handleTap(e, svgEl) {
-        const rect = svgEl.getBoundingClientRect();
-        const x = ((e.clientX - rect.left) / rect.width) * 320;
-        const y = ((e.clientY - rect.top) / rect.height) * 240;
-        const hit = diffs.find((d) => !found.has(d.id) && Math.hypot(x - d.x, y - d.y) <= d.r + 12);
+      function handleTap(e, frameEl) {
+        const rect = frameEl.getBoundingClientRect();
+        const px = ((e.clientX - rect.left) / rect.width) * 100;
+        const py = ((e.clientY - rect.top) / rect.height) * 100;
+        const hit = diffs.find((d) => {
+          if (found.has(d.id)) return false;
+          const dx = px - d.x;
+          const dy = (py - d.y) * (3 / 4);
+          return Math.hypot(dx, dy) <= d.r + 3;
+        });
         if (hit) {
           found.add(hit.id);
           hintId = null;
@@ -84,23 +90,23 @@
         } else {
           api.sfx.wrong();
           fb.className = 'feedback-bar try';
-          fb.textContent = fr ? 'Regarde bien le ciel, le voilier, l’herbe et le ballon !' : 'Look closely—try scanning the sky, boat, grass, and ball!';
+          fb.textContent = fr ? 'Regarde bien le ciel, le voilier, les fleurs et le ballon !' : 'Look closely—try scanning the sky, sailboat, flowers, and ball!';
         }
       }
 
       function render() {
         banner.innerHTML = `<div class="round-pill">${fr ? `${found.size} sur ${diffs.length} différences trouvées` : `Found ${found.size} of ${diffs.length} differences`}</div><div>${fr ? 'Appuie sur chaque différence entre l’Image A et l’Image B !' : 'Tap every difference between Picture A and Picture B!'}</div>`;
         wrap.innerHTML = '';
-        [fr ? 'Image A' : 'Picture A', fr ? 'Image B' : 'Picture B'].forEach((label, i) => {
-          const card = api.el('div', { class: 'visual-box', style: 'padding:10px;' }, [
-            api.el('div', { text: label, style: 'font-family:Fredoka,sans-serif;font-weight:700;color:var(--purple-dark);' })
-          ]);
-          const holder = api.el('div', { html: sceneSVG(i === 1), style: 'width:100%;' });
-          const svg = holder.querySelector('svg');
-          svg.addEventListener('click', (e) => handleTap(e, svg));
-          card.appendChild(holder);
-          wrap.appendChild(card);
-        });
+        wrap.appendChild(buildSceneCard(
+          fr ? 'Image A' : 'Picture A',
+          './images/spot-park-a.jpg',
+          fr ? 'Image A du parc ensoleillé' : 'Sunny lakeside park picnic — Picture A'
+        ));
+        wrap.appendChild(buildSceneCard(
+          fr ? 'Image B' : 'Picture B',
+          './images/spot-park-b.jpg',
+          fr ? 'Image B du parc ensoleillé avec 5 différences' : 'Sunny lakeside park picnic — Picture B with 5 differences'
+        ));
       }
 
       api.setHint(() => {
